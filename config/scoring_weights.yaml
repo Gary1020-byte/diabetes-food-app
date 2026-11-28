@@ -1,0 +1,212 @@
+# NutriAccess AI — 評分設定檔（唯一的可調參數來源）
+#
+# 規則（不可違反）：
+#   1. 程式碼內不得硬編碼任何權重、門檻、分段常數或換算常數；全部從本檔載入。
+#   2. 本檔是「暫用值」：source 欄寫明尚未由營養師顧問核定。
+#   3. 每個對外輸出都必須帶 weights_version（本檔 version）與 weights_source（本檔 source）。
+#   4. GI 維度恆為 Unknown（無合法來源），gi 權重保留位置但**不參與計分**，
+#      缺 GI 時以可用維度重新正規化並標 degraded=true。
+#   5. 換檔即換行為，程式碼不需修改；核定後請升 version 並更新 updated_at。
+#
+# 欄位格式說明（YAML 子集）：純量、巢狀 map、block list、inline list [a, b]、
+# inline list of list [[上界, 子分數], ...]。本檔刻意只使用這個子集，
+# 以便沒有 PyYAML 時仍能由 Python 標準函式庫讀取。
+
+version: "scoring-v1-provisional-2026-11-29"
+source: "暫用值・待營養師顧問核定"
+updated_at: "2026-11-29"
+description: "五維度加權評分（碳水／糖／纖維／GI／烹調方式）的暫用權重與所有換算常數；正式值待營養師顧問核定。"
+
+# ---------------------------------------------------------------------------
+# 五維度權重（唯一權重來源）
+# ---------------------------------------------------------------------------
+weights:
+  carbs: 0.30
+  sugar: 0.15
+  fiber: 0.20
+  gi: 0.15
+  cooking_method: 0.20
+
+# ---------------------------------------------------------------------------
+# 燈號門檻（0-100，越高越適合）
+# ---------------------------------------------------------------------------
+light_thresholds:
+  suitable_at: 70.0
+  caution_at: 45.0
+
+# ---------------------------------------------------------------------------
+# 維度子分數：分段線性常數表
+#   direction = lower_is_better → points 依值域遞增
+#   direction = higher_is_better → points 依值域遞增、分數隨之遞增
+#   落在兩點之間以線性內插；超出端點取端點值
+# ---------------------------------------------------------------------------
+dimension_bands:
+  carbs:
+    direction: lower_is_better
+    points: [[0.0, 1.0], [30.0, 1.0], [45.0, 0.8], [60.0, 0.6], [80.0, 0.4], [100.0, 0.2], [120.0, 0.05], [130.0, 0.0]]
+  sugar:
+    direction: lower_is_better
+    points: [[0.0, 1.0], [5.0, 0.9], [10.0, 0.75], [15.0, 0.6], [25.0, 0.35], [40.0, 0.15], [60.0, 0.0]]
+  fiber:
+    direction: higher_is_better
+    points: [[0.0, 0.0], [1.0, 0.25], [2.0, 0.45], [3.0, 0.6], [5.0, 0.75], [7.0, 0.85], [10.0, 1.0]]
+  gi:
+    direction: lower_is_better
+    points: []
+    note: "gi 恆為 Unknown（無合法 GI 來源），不設分段表，也不得由其他維度反推。"
+
+# ---------------------------------------------------------------------------
+# 烹調方式規則（分類層級估計，待確認覆蓋範圍）
+#   規則依序比對，第一個命中的規則勝出。
+#   ingredients = 成分訊號；name_keywords = 菜名關鍵字；exclude_ingredients = 排除條件。
+# ---------------------------------------------------------------------------
+cooking_rules:
+  oil_penalty_per_g: 0.008
+  oil_penalty_max: 0.45
+  oil_free_threshold_g: 3.0
+  method_penalties:
+    油炸: 0.25
+    滷: 0.18
+    濃湯: 0.22
+    炒: 0.10
+    燒烤: 0.05
+    清蒸: 0.0
+    涼拌: 0.0
+    其他: 0.05
+  method_bonuses:
+    清蒸: 0.10
+    涼拌: 0.05
+    燒烤: 0.05
+  rules:
+    - id: fried
+      label: 油炸
+      ingredients: [chicken_cutlet]
+      name_keywords: [炸, 鹽酥]
+      exclude_ingredients: []
+    - id: braised
+      label: 滷
+      ingredients: [braising_sauce]
+      name_keywords: [滷]
+      exclude_ingredients: []
+    - id: broth
+      label: 濃湯
+      ingredients: [broth]
+      name_keywords: []
+      exclude_ingredients: []
+    - id: stir_fried
+      label: 炒
+      ingredients: []
+      name_keywords: [炒, 煎]
+      exclude_ingredients: []
+    - id: steamed
+      label: 清蒸
+      ingredients: [sea_bass]
+      name_keywords: [清蒸, 蒸]
+      exclude_ingredients: []
+    - id: cold
+      label: 涼拌
+      ingredients: []
+      name_keywords: [沙拉, 涼拌]
+      exclude_ingredients: []
+    - id: grilled
+      label: 燒烤
+      ingredients: []
+      name_keywords: [烤, 燒]
+      exclude_ingredients: []
+    - id: default
+      label: 其他
+      ingredients: []
+      name_keywords: []
+      exclude_ingredients: []
+
+# ---------------------------------------------------------------------------
+# 營養推論參數
+# ---------------------------------------------------------------------------
+nutrition:
+  # 糖負荷代理值：只有這些成分的碳水會被計入「糖」（非臨床添加糖標示）
+  added_sugar_sources: [sugar, honey, ketchup, chili_sauce, curry_roux, mayonnaise, mango]
+  added_sugar_note: "代理值為下限：soy_sauce / miso / braising_sauce 的碳水不計入（避免高估精緻糖），mango 為天然糖則偏高估。"
+  # 油脂成分（用於烹調方式油量懲罰）
+  oil_ingredients: [salad_oil, olive_oil]
+  # 高湯成分（未稀釋濃高湯 → 鈉為上限估計）
+  broth_ingredients: [broth]
+  # 乾重成分（UI 必須標示份量以乾重計）
+  dry_weight_ingredients: [rice_white, rice_brown, noodles, spaghetti, flour, rice_noodle, winter_noodle]
+
+# ---------------------------------------------------------------------------
+# 排序 S(u,m) = w_h·H + w_p·P + w_d·D + w_f·F + w_c·C
+#   H 直接取自 scoring.score_meal 的燈號分數（composite/100），不另立第二套營養分數。
+# ---------------------------------------------------------------------------
+sorting:
+  w:
+    H: 0.45
+    P: 0.15
+    D: 0.25
+    F: 0.05
+    C: 0.10
+  # P：由 NTUFOOD 價位級距（1-5，非金額）換算的可負擔性代理值
+  price_tier_to_p:
+    1: 1.0
+    2: 0.85
+    3: 0.65
+    4: 0.45
+    5: 0.25
+    null: null
+  price_tier_note: "NTUFOOD price 為 1-5 級距、不是金額；此為序位代理值（預設假設，待核定）。"
+  # D：固定參考半徑（距離是硬條件，分數是軟排序，兩者分開呈現）
+  distance_reference_m: 1000.0
+  # C：資料可信度
+  confidence_to_c:
+    Measured: 1.0
+    Estimated: 0.6
+    Unknown: null
+  # F：偏好符合度
+  preference_match_score: 1.0
+  preference_default_score: 0.5
+  dislike_penalty: 0.5
+  # 預算（TWD）→ 可接受的最大價位級距（預設假設：級距非金額，僅作序位門檻）
+  budget_twd_to_max_price_tier:
+    80: 1
+    120: 2
+    160: 3
+    200: 4
+  budget_note: "預算為預設假設：NTUFOOD 價位是級距不是金額，因此以級距作序位門檻；不得當成實際價格。"
+
+# ---------------------------------------------------------------------------
+# 硬限制（臨床）與過敏原對應
+#   命中即排除，不可被任何分數抵銷。
+# ---------------------------------------------------------------------------
+clinical:
+  allergen_map:
+    海鮮: [shrimp, clam, sea_bass, salmon]
+    甲殼類: [shrimp, clam]
+    貝類: [clam]
+    麩質: [flour, toast, noodles, spaghetti, pizza]
+    麩質不耐: [flour, toast, noodles, spaghetti, pizza]
+    蛋: [egg]
+    乳製品: [milk, yogurt, cheese, soy_milk]
+    牛奶: [milk, yogurt, cheese]
+    花生: [peanut]
+    堅果: [peanut]
+    牛肉: [beef_hotpot, beef_steak, beef_sirloin, beef_shank]
+    豬肉: [pork_chop, pork_belly, pork_mince]
+  allergen_note: "麩質不耐（不耐受）在本引擎採保守處理：與過敏原相同，一律排除；此為暫用保守策略，待營養師顧問確認。"
+
+# ---------------------------------------------------------------------------
+# PHFAI（生活圈餐點可近性指數）參數
+# ---------------------------------------------------------------------------
+phfai:
+  radius_m: 800.0
+  min_denominator: 5
+  min_coverage: 0.5
+  radius_note: "生活圈半徑為預設假設（800 m），與 App 篩選半徑無關；PHFAI 用固定半徑以確保可比較。"
+
+# ---------------------------------------------------------------------------
+# 資料覆蓋層級
+#   core   = V1 核心四類（便當／中式／日式／麵店）
+#   genre  = 分類層級估計（待確認覆蓋範圍）
+# ---------------------------------------------------------------------------
+coverage:
+  core_genres: [Bento, Chinese, Japanese, Noodles]
+  core_label: "V1 核心覆蓋（便當／中式／日式／麵店）"
+  genre_label: "分類層級估計（待確認覆蓋範圍）"
