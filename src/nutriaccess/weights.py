@@ -201,15 +201,6 @@ def load_config(path: str | Path | None = None) -> dict[str, Any]:
         for key in keys:
             if key not in block:
                 raise ConfigError(f"missing required configuration field {section}.{key} in {config_path}")
-    if "restaurant" in data:
-        restaurant = data["restaurant"]
-        if not isinstance(restaurant, dict):
-            raise ConfigError(f"section 'restaurant' in {config_path} must be a mapping")
-        for key in ("degraded_light_cap_enabled", "degraded_dish_ratio_threshold"):
-            if key not in restaurant:
-                raise ConfigError(
-                    f"missing required configuration field restaurant.{key} in {config_path}"
-                )
     # YAML turns ``1:`` into an int key and ``null:`` into a None key; the
     # engine always looks the tables up by their string key.
     for table in (

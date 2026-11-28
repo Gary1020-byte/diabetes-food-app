@@ -12,8 +12,8 @@
     "top_k_any_rate": 0.985,
     "repeat_consistency": 1.0,
     "repeat_consistency_min": 1.0,
-    "response_time_ms_mean": 9.127,
-    "response_time_ms_p95": 13.165,
+    "response_time_ms_mean": 7.325,
+    "response_time_ms_p95": 10.665,
     "phfai_insufficient_reported": 25,
     "phfai_median": 22.41,
     "phfai_min": 0.0,
@@ -58,7 +58,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 12,
-      "elapsed_ms": 21.889
+      "elapsed_ms": 21.735
     },
     {
       "patient_id": "P002",
@@ -70,7 +70,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 46,
-      "elapsed_ms": 11.567
+      "elapsed_ms": 10.922
     },
     {
       "patient_id": "P003",
@@ -82,7 +82,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 5,
-      "elapsed_ms": 12.137
+      "elapsed_ms": 9.338
     },
     {
       "patient_id": "P004",
@@ -94,7 +94,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 16,
-      "elapsed_ms": 11.778
+      "elapsed_ms": 9.124
     },
     {
       "patient_id": "P005",
@@ -106,7 +106,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 42,
-      "elapsed_ms": 13.635
+      "elapsed_ms": 10.772
     },
     {
       "patient_id": "P006",
@@ -118,7 +118,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 34,
-      "elapsed_ms": 12.328
+      "elapsed_ms": 10.437
     },
     {
       "patient_id": "P007",
@@ -130,7 +130,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 27,
-      "elapsed_ms": 12.361
+      "elapsed_ms": 9.998
     },
     {
       "patient_id": "P008",
@@ -142,7 +142,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 28,
-      "elapsed_ms": 12.049
+      "elapsed_ms": 9.622
     },
     {
       "patient_id": "P009",
@@ -154,7 +154,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 7,
-      "elapsed_ms": 11.662
+      "elapsed_ms": 9.216
     },
     {
       "patient_id": "P010",
@@ -166,7 +166,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 43,
-      "elapsed_ms": 13.648
+      "elapsed_ms": 10.155
     },
     {
       "patient_id": "P011",
@@ -178,7 +178,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 22,
-      "elapsed_ms": 11.563
+      "elapsed_ms": 9.313
     },
     {
       "patient_id": "P012",
@@ -190,7 +190,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 14,
-      "elapsed_ms": 11.019
+      "elapsed_ms": 8.931
     },
     {
       "patient_id": "P013",
@@ -202,7 +202,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 16,
-      "elapsed_ms": 11.464
+      "elapsed_ms": 9.727
     },
     {
       "patient_id": "P014",
@@ -214,7 +214,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 7,
-      "elapsed_ms": 10.627
+      "elapsed_ms": 8.861
     },
     {
       "patient_id": "P015",
@@ -226,7 +226,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 27,
-      "elapsed_ms": 11.692
+      "elapsed_ms": 9.857
     },
     {
       "patient_id": "P016",
@@ -238,7 +238,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 19,
-      "elapsed_ms": 11.583
+      "elapsed_ms": 9.418
     },
     {
       "patient_id": "P017",
@@ -250,7 +250,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 39,
-      "elapsed_ms": 13.136
+      "elapsed_ms": 10.179
     },
     {
       "patient_id": "P018",
@@ -262,7 +262,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 57,
-      "elapsed_ms": 14.742
+      "elapsed_ms": 11.188
     },
     {
       "patient_id": "P019",
@@ -274,7 +274,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 34,
-      "elapsed_ms": 12.046
+      "elapsed_ms": 9.887
     },
     {
       "patient_id": "P020",
@@ -286,7 +286,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 29,
-      "elapsed_ms": 12.199
+      "elapsed_ms": 9.811
     },
     {
       "patient_id": "P021",
@@ -298,7 +298,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 11,
-      "elapsed_ms": 13.141
+      "elapsed_ms": 10.598
     },
     {
       "patient_id": "P022",
@@ -310,7 +310,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 46,
-      "elapsed_ms": 13.226
+      "elapsed_ms": 10.665
     },
     {
       "patient_id": "P023",
@@ -322,7 +322,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 23,
-      "elapsed_ms": 12.29
+      "elapsed_ms": 9.803
     },
     {
       "patient_id": "P024",
@@ -334,7 +334,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 17,
-      "elapsed_ms": 11.694
+      "elapsed_ms": 9.11
     },
     {
       "patient_id": "P025",
@@ -346,7 +346,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 79,
       "phfai_numerator": 31,
-      "elapsed_ms": 12.673
+      "elapsed_ms": 9.758
     },
     {
       "patient_id": "P001",
@@ -358,7 +358,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 12,
-      "elapsed_ms": 11.053
+      "elapsed_ms": 8.75
     },
     {
       "patient_id": "P002",
@@ -370,7 +370,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 38,
-      "elapsed_ms": 10.826
+      "elapsed_ms": 8.982
     },
     {
       "patient_id": "P003",
@@ -382,7 +382,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 5,
-      "elapsed_ms": 9.006
+      "elapsed_ms": 8.145
     },
     {
       "patient_id": "P004",
@@ -394,7 +394,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 15,
-      "elapsed_ms": 9.104
+      "elapsed_ms": 7.902
     },
     {
       "patient_id": "P005",
@@ -406,7 +406,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 28,
-      "elapsed_ms": 10.178
+      "elapsed_ms": 8.658
     },
     {
       "patient_id": "P006",
@@ -418,7 +418,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 30,
-      "elapsed_ms": 10.06
+      "elapsed_ms": 8.473
     },
     {
       "patient_id": "P007",
@@ -430,7 +430,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 20,
-      "elapsed_ms": 10.351
+      "elapsed_ms": 8.271
     },
     {
       "patient_id": "P008",
@@ -442,7 +442,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 20,
-      "elapsed_ms": 10.344
+      "elapsed_ms": 7.931
     },
     {
       "patient_id": "P009",
@@ -454,7 +454,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 6,
-      "elapsed_ms": 9.714
+      "elapsed_ms": 8.835
     },
     {
       "patient_id": "P010",
@@ -466,7 +466,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 41,
-      "elapsed_ms": 11.866
+      "elapsed_ms": 9.128
     },
     {
       "patient_id": "P011",
@@ -478,7 +478,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 19,
-      "elapsed_ms": 10.542
+      "elapsed_ms": 8.094
     },
     {
       "patient_id": "P012",
@@ -490,7 +490,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 13,
-      "elapsed_ms": 10.055
+      "elapsed_ms": 7.563
     },
     {
       "patient_id": "P013",
@@ -502,7 +502,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 14,
-      "elapsed_ms": 10.881
+      "elapsed_ms": 7.788
     },
     {
       "patient_id": "P014",
@@ -514,7 +514,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 6,
-      "elapsed_ms": 9.627
+      "elapsed_ms": 7.485
     },
     {
       "patient_id": "P015",
@@ -526,7 +526,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 18,
-      "elapsed_ms": 10.087
+      "elapsed_ms": 7.916
     },
     {
       "patient_id": "P016",
@@ -538,7 +538,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 17,
-      "elapsed_ms": 9.628
+      "elapsed_ms": 8.347
     },
     {
       "patient_id": "P017",
@@ -550,7 +550,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 36,
-      "elapsed_ms": 11.073
+      "elapsed_ms": 9.022
     },
     {
       "patient_id": "P018",
@@ -562,7 +562,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 41,
-      "elapsed_ms": 11.27
+      "elapsed_ms": 9.456
     },
     {
       "patient_id": "P019",
@@ -574,7 +574,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 30,
-      "elapsed_ms": 11.407
+      "elapsed_ms": 8.634
     },
     {
       "patient_id": "P020",
@@ -586,7 +586,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 20,
-      "elapsed_ms": 9.752
+      "elapsed_ms": 8.141
     },
     {
       "patient_id": "P021",
@@ -598,7 +598,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 8,
-      "elapsed_ms": 10.494
+      "elapsed_ms": 8.796
     },
     {
       "patient_id": "P022",
@@ -610,7 +610,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 38,
-      "elapsed_ms": 10.389
+      "elapsed_ms": 9.249
     },
     {
       "patient_id": "P023",
@@ -622,7 +622,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 16,
-      "elapsed_ms": 9.314
+      "elapsed_ms": 8.134
     },
     {
       "patient_id": "P024",
@@ -634,7 +634,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 17,
-      "elapsed_ms": 8.944
+      "elapsed_ms": 8.313
     },
     {
       "patient_id": "P025",
@@ -646,7 +646,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 58,
       "phfai_numerator": 27,
-      "elapsed_ms": 9.82
+      "elapsed_ms": 8.671
     },
     {
       "patient_id": "P001",
@@ -658,7 +658,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 10,
-      "elapsed_ms": 11.305
+      "elapsed_ms": 9.877
     },
     {
       "patient_id": "P002",
@@ -670,7 +670,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 43,
-      "elapsed_ms": 11.464
+      "elapsed_ms": 10.577
     },
     {
       "patient_id": "P003",
@@ -682,7 +682,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 3,
-      "elapsed_ms": 11.039
+      "elapsed_ms": 8.78
     },
     {
       "patient_id": "P004",
@@ -694,7 +694,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 16,
-      "elapsed_ms": 12.032
+      "elapsed_ms": 9.319
     },
     {
       "patient_id": "P005",
@@ -706,7 +706,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 41,
-      "elapsed_ms": 13.889
+      "elapsed_ms": 10.727
     },
     {
       "patient_id": "P006",
@@ -718,7 +718,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 34,
-      "elapsed_ms": 12.301
+      "elapsed_ms": 9.775
     },
     {
       "patient_id": "P007",
@@ -730,7 +730,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 17,
-      "elapsed_ms": 11.464
+      "elapsed_ms": 9.427
     },
     {
       "patient_id": "P008",
@@ -742,7 +742,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 28,
-      "elapsed_ms": 12.1
+      "elapsed_ms": 9.51
     },
     {
       "patient_id": "P009",
@@ -754,7 +754,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 6,
-      "elapsed_ms": 11.978
+      "elapsed_ms": 8.948
     },
     {
       "patient_id": "P010",
@@ -766,7 +766,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 36,
-      "elapsed_ms": 13.062
+      "elapsed_ms": 9.688
     },
     {
       "patient_id": "P011",
@@ -778,7 +778,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 21,
-      "elapsed_ms": 10.997
+      "elapsed_ms": 9.079
     },
     {
       "patient_id": "P012",
@@ -790,7 +790,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 8,
-      "elapsed_ms": 10.689
+      "elapsed_ms": 8.855
     },
     {
       "patient_id": "P013",
@@ -802,7 +802,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 15,
-      "elapsed_ms": 12.072
+      "elapsed_ms": 9.187
     },
     {
       "patient_id": "P014",
@@ -814,7 +814,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 3,
-      "elapsed_ms": 11.705
+      "elapsed_ms": 8.974
     },
     {
       "patient_id": "P015",
@@ -826,7 +826,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 27,
-      "elapsed_ms": 13.572
+      "elapsed_ms": 9.838
     },
     {
       "patient_id": "P016",
@@ -838,7 +838,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 19,
-      "elapsed_ms": 10.957
+      "elapsed_ms": 11.576
     },
     {
       "patient_id": "P017",
@@ -850,7 +850,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 30,
-      "elapsed_ms": 12.146
+      "elapsed_ms": 10.68
     },
     {
       "patient_id": "P018",
@@ -862,7 +862,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 56,
-      "elapsed_ms": 12.525
+      "elapsed_ms": 11.847
     },
     {
       "patient_id": "P019",
@@ -874,7 +874,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 34,
-      "elapsed_ms": 12.089
+      "elapsed_ms": 10.374
     },
     {
       "patient_id": "P020",
@@ -886,7 +886,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 29,
-      "elapsed_ms": 12.282
+      "elapsed_ms": 10.031
     },
     {
       "patient_id": "P021",
@@ -898,7 +898,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 6,
-      "elapsed_ms": 13.165
+      "elapsed_ms": 10.017
     },
     {
       "patient_id": "P022",
@@ -910,7 +910,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 43,
-      "elapsed_ms": 15.687
+      "elapsed_ms": 10.789
     },
     {
       "patient_id": "P023",
@@ -922,7 +922,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 23,
-      "elapsed_ms": 13.179
+      "elapsed_ms": 9.96
     },
     {
       "patient_id": "P024",
@@ -934,7 +934,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 13,
-      "elapsed_ms": 11.918
+      "elapsed_ms": 9.226
     },
     {
       "patient_id": "P025",
@@ -946,7 +946,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 78,
       "phfai_numerator": 30,
-      "elapsed_ms": 12.578
+      "elapsed_ms": 9.722
     },
     {
       "patient_id": "P001",
@@ -958,7 +958,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 2,
-      "elapsed_ms": 10.332
+      "elapsed_ms": 7.768
     },
     {
       "patient_id": "P002",
@@ -970,7 +970,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 12,
-      "elapsed_ms": 10.397
+      "elapsed_ms": 8.074
     },
     {
       "patient_id": "P003",
@@ -982,7 +982,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 1,
-      "elapsed_ms": 10.051
+      "elapsed_ms": 8.074
     },
     {
       "patient_id": "P004",
@@ -994,7 +994,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 6,
-      "elapsed_ms": 10.051
+      "elapsed_ms": 8.124
     },
     {
       "patient_id": "P005",
@@ -1006,7 +1006,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 39,
-      "elapsed_ms": 11.727
+      "elapsed_ms": 10.234
     },
     {
       "patient_id": "P006",
@@ -1018,7 +1018,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 7,
-      "elapsed_ms": 10.73
+      "elapsed_ms": 8.242
     },
     {
       "patient_id": "P007",
@@ -1030,7 +1030,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 4,
-      "elapsed_ms": 11.016
+      "elapsed_ms": 8.312
     },
     {
       "patient_id": "P008",
@@ -1042,7 +1042,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 29,
-      "elapsed_ms": 10.876
+      "elapsed_ms": 9.574
     },
     {
       "patient_id": "P009",
@@ -1054,7 +1054,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 3,
-      "elapsed_ms": 9.911
+      "elapsed_ms": 8.143
     },
     {
       "patient_id": "P010",
@@ -1066,7 +1066,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 6,
-      "elapsed_ms": 8.629
+      "elapsed_ms": 8.107
     },
     {
       "patient_id": "P011",
@@ -1078,7 +1078,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 6,
-      "elapsed_ms": 9.623
+      "elapsed_ms": 8.157
     },
     {
       "patient_id": "P012",
@@ -1090,7 +1090,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 4,
-      "elapsed_ms": 9.897
+      "elapsed_ms": 8.036
     },
     {
       "patient_id": "P013",
@@ -1102,7 +1102,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 5,
-      "elapsed_ms": 10.616
+      "elapsed_ms": 8.322
     },
     {
       "patient_id": "P014",
@@ -1114,7 +1114,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 1,
-      "elapsed_ms": 10.167
+      "elapsed_ms": 8.313
     },
     {
       "patient_id": "P015",
@@ -1126,7 +1126,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 25,
-      "elapsed_ms": 12.673
+      "elapsed_ms": 9.915
     },
     {
       "patient_id": "P016",
@@ -1138,7 +1138,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 6,
-      "elapsed_ms": 11.021
+      "elapsed_ms": 8.371
     },
     {
       "patient_id": "P017",
@@ -1150,7 +1150,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 6,
-      "elapsed_ms": 10.888
+      "elapsed_ms": 8.078
     },
     {
       "patient_id": "P018",
@@ -1162,7 +1162,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 52,
-      "elapsed_ms": 21.649
+      "elapsed_ms": 10.852
     },
     {
       "patient_id": "P019",
@@ -1174,7 +1174,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 7,
-      "elapsed_ms": 10.998
+      "elapsed_ms": 7.858
     },
     {
       "patient_id": "P020",
@@ -1186,7 +1186,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 30,
-      "elapsed_ms": 11.886
+      "elapsed_ms": 9.614
     },
     {
       "patient_id": "P021",
@@ -1198,7 +1198,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 2,
-      "elapsed_ms": 10.024
+      "elapsed_ms": 8.396
     },
     {
       "patient_id": "P022",
@@ -1210,7 +1210,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 12,
-      "elapsed_ms": 10.446
+      "elapsed_ms": 8.592
     },
     {
       "patient_id": "P023",
@@ -1222,7 +1222,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 24,
-      "elapsed_ms": 12.315
+      "elapsed_ms": 9.625
     },
     {
       "patient_id": "P024",
@@ -1234,7 +1234,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 4,
-      "elapsed_ms": 10.217
+      "elapsed_ms": 7.71
     },
     {
       "patient_id": "P025",
@@ -1246,7 +1246,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 73,
       "phfai_numerator": 7,
-      "elapsed_ms": 10.734
+      "elapsed_ms": 7.945
     },
     {
       "patient_id": "P001",
@@ -1258,7 +1258,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 0,
-      "elapsed_ms": 7.486
+      "elapsed_ms": 6.557
     },
     {
       "patient_id": "P002",
@@ -1270,7 +1270,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 20,
-      "elapsed_ms": 8.773
+      "elapsed_ms": 7.501
     },
     {
       "patient_id": "P003",
@@ -1282,7 +1282,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 0,
-      "elapsed_ms": 7.546
+      "elapsed_ms": 6.543
     },
     {
       "patient_id": "P004",
@@ -1294,7 +1294,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 4,
-      "elapsed_ms": 8.284
+      "elapsed_ms": 6.919
     },
     {
       "patient_id": "P005",
@@ -1306,7 +1306,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 23,
-      "elapsed_ms": 9.112
+      "elapsed_ms": 8.301
     },
     {
       "patient_id": "P006",
@@ -1318,7 +1318,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 11,
-      "elapsed_ms": 9.488
+      "elapsed_ms": 7.246
     },
     {
       "patient_id": "P007",
@@ -1330,7 +1330,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 6,
-      "elapsed_ms": 9.833
+      "elapsed_ms": 6.969
     },
     {
       "patient_id": "P008",
@@ -1342,7 +1342,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 15,
-      "elapsed_ms": 10.324
+      "elapsed_ms": 7.684
     },
     {
       "patient_id": "P009",
@@ -1354,7 +1354,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 1,
-      "elapsed_ms": 8.673
+      "elapsed_ms": 6.769
     },
     {
       "patient_id": "P010",
@@ -1366,7 +1366,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 8,
-      "elapsed_ms": 8.865
+      "elapsed_ms": 6.813
     },
     {
       "patient_id": "P011",
@@ -1378,7 +1378,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 4,
-      "elapsed_ms": 8.753
+      "elapsed_ms": 6.716
     },
     {
       "patient_id": "P012",
@@ -1390,7 +1390,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 2,
-      "elapsed_ms": 7.603
+      "elapsed_ms": 6.485
     },
     {
       "patient_id": "P013",
@@ -1402,7 +1402,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 3,
-      "elapsed_ms": 9.067
+      "elapsed_ms": 6.792
     },
     {
       "patient_id": "P014",
@@ -1414,7 +1414,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 0,
-      "elapsed_ms": 7.849
+      "elapsed_ms": 6.455
     },
     {
       "patient_id": "P015",
@@ -1426,7 +1426,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 15,
-      "elapsed_ms": 9.689
+      "elapsed_ms": 7.655
     },
     {
       "patient_id": "P016",
@@ -1438,7 +1438,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 4,
-      "elapsed_ms": 8.92
+      "elapsed_ms": 7.032
     },
     {
       "patient_id": "P017",
@@ -1450,7 +1450,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 8,
-      "elapsed_ms": 8.712
+      "elapsed_ms": 6.788
     },
     {
       "patient_id": "P018",
@@ -1462,7 +1462,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 37,
-      "elapsed_ms": 11.048
+      "elapsed_ms": 9.102
     },
     {
       "patient_id": "P019",
@@ -1474,7 +1474,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 11,
-      "elapsed_ms": 9.077
+      "elapsed_ms": 7.138
     },
     {
       "patient_id": "P020",
@@ -1486,7 +1486,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 16,
-      "elapsed_ms": 8.98
+      "elapsed_ms": 7.496
     },
     {
       "patient_id": "P021",
@@ -1498,7 +1498,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 0,
-      "elapsed_ms": 9.002
+      "elapsed_ms": 6.882
     },
     {
       "patient_id": "P022",
@@ -1510,7 +1510,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 20,
-      "elapsed_ms": 8.927
+      "elapsed_ms": 7.619
     },
     {
       "patient_id": "P023",
@@ -1522,7 +1522,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 12,
-      "elapsed_ms": 8.88
+      "elapsed_ms": 7.495
     },
     {
       "patient_id": "P024",
@@ -1534,7 +1534,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 2,
-      "elapsed_ms": 7.857
+      "elapsed_ms": 6.49
     },
     {
       "patient_id": "P025",
@@ -1546,7 +1546,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 53,
       "phfai_numerator": 11,
-      "elapsed_ms": 7.682
+      "elapsed_ms": 7.121
     },
     {
       "patient_id": "P001",
@@ -1558,7 +1558,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 0,
-      "elapsed_ms": 4.19
+      "elapsed_ms": 3.64
     },
     {
       "patient_id": "P002",
@@ -1570,7 +1570,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 6,
-      "elapsed_ms": 5.131
+      "elapsed_ms": 3.676
     },
     {
       "patient_id": "P003",
@@ -1582,7 +1582,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 0,
-      "elapsed_ms": 4.961
+      "elapsed_ms": 3.487
     },
     {
       "patient_id": "P004",
@@ -1594,7 +1594,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 3,
-      "elapsed_ms": 4.979
+      "elapsed_ms": 3.532
     },
     {
       "patient_id": "P005",
@@ -1606,7 +1606,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 7,
-      "elapsed_ms": 5.572
+      "elapsed_ms": 3.823
     },
     {
       "patient_id": "P006",
@@ -1618,7 +1618,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 6,
-      "elapsed_ms": 4.855
+      "elapsed_ms": 3.692
     },
     {
       "patient_id": "P007",
@@ -1630,7 +1630,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 2,
-      "elapsed_ms": 4.916
+      "elapsed_ms": 3.624
     },
     {
       "patient_id": "P008",
@@ -1642,7 +1642,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 3,
-      "elapsed_ms": 4.592
+      "elapsed_ms": 3.617
     },
     {
       "patient_id": "P009",
@@ -1654,7 +1654,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 0,
-      "elapsed_ms": 4.289
+      "elapsed_ms": 3.503
     },
     {
       "patient_id": "P010",
@@ -1666,7 +1666,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 6,
-      "elapsed_ms": 4.733
+      "elapsed_ms": 7.821
     },
     {
       "patient_id": "P011",
@@ -1678,7 +1678,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 3,
-      "elapsed_ms": 4.651
+      "elapsed_ms": 4.043
     },
     {
       "patient_id": "P012",
@@ -1690,7 +1690,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 3,
-      "elapsed_ms": 4.96
+      "elapsed_ms": 4.294
     },
     {
       "patient_id": "P013",
@@ -1702,7 +1702,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 2,
-      "elapsed_ms": 5.379
+      "elapsed_ms": 3.666
     },
     {
       "patient_id": "P014",
@@ -1714,7 +1714,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 0,
-      "elapsed_ms": 4.146
+      "elapsed_ms": 3.48
     },
     {
       "patient_id": "P015",
@@ -1726,7 +1726,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 3,
-      "elapsed_ms": 4.551
+      "elapsed_ms": 3.613
     },
     {
       "patient_id": "P016",
@@ -1738,7 +1738,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 3,
-      "elapsed_ms": 5.682
+      "elapsed_ms": 3.524
     },
     {
       "patient_id": "P017",
@@ -1750,7 +1750,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 6,
-      "elapsed_ms": 4.665
+      "elapsed_ms": 3.684
     },
     {
       "patient_id": "P018",
@@ -1762,7 +1762,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 8,
-      "elapsed_ms": 4.699
+      "elapsed_ms": 3.908
     },
     {
       "patient_id": "P019",
@@ -1774,7 +1774,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 6,
-      "elapsed_ms": 4.542
+      "elapsed_ms": 3.785
     },
     {
       "patient_id": "P020",
@@ -1786,7 +1786,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 3,
-      "elapsed_ms": 4.821
+      "elapsed_ms": 3.564
     },
     {
       "patient_id": "P021",
@@ -1798,7 +1798,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 0,
-      "elapsed_ms": 5.053
+      "elapsed_ms": 3.534
     },
     {
       "patient_id": "P022",
@@ -1810,7 +1810,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 6,
-      "elapsed_ms": 5.389
+      "elapsed_ms": 3.684
     },
     {
       "patient_id": "P023",
@@ -1822,7 +1822,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 2,
-      "elapsed_ms": 5.981
+      "elapsed_ms": 3.616
     },
     {
       "patient_id": "P024",
@@ -1834,7 +1834,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 3,
-      "elapsed_ms": 4.559
+      "elapsed_ms": 3.599
     },
     {
       "patient_id": "P025",
@@ -1846,7 +1846,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 10,
       "phfai_numerator": 6,
-      "elapsed_ms": 4.851
+      "elapsed_ms": 3.776
     },
     {
       "patient_id": "P001",
@@ -1858,7 +1858,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 0,
-      "elapsed_ms": 8.821
+      "elapsed_ms": 6.766
     },
     {
       "patient_id": "P002",
@@ -1870,7 +1870,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 7,
-      "elapsed_ms": 9.357
+      "elapsed_ms": 7.383
     },
     {
       "patient_id": "P003",
@@ -1882,7 +1882,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 0,
-      "elapsed_ms": 8.466
+      "elapsed_ms": 7.172
     },
     {
       "patient_id": "P004",
@@ -1894,7 +1894,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 3,
-      "elapsed_ms": 8.734
+      "elapsed_ms": 7.263
     },
     {
       "patient_id": "P005",
@@ -1906,7 +1906,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 29,
-      "elapsed_ms": 11.456
+      "elapsed_ms": 8.881
     },
     {
       "patient_id": "P006",
@@ -1918,7 +1918,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 7,
-      "elapsed_ms": 8.312
+      "elapsed_ms": 7.129
     },
     {
       "patient_id": "P007",
@@ -1930,7 +1930,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 2,
-      "elapsed_ms": 8.849
+      "elapsed_ms": 7.181
     },
     {
       "patient_id": "P008",
@@ -1942,7 +1942,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 18,
-      "elapsed_ms": 9.602
+      "elapsed_ms": 8.037
     },
     {
       "patient_id": "P009",
@@ -1954,7 +1954,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 2,
-      "elapsed_ms": 9.411
+      "elapsed_ms": 7.022
     },
     {
       "patient_id": "P010",
@@ -1966,7 +1966,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 3,
-      "elapsed_ms": 9.137
+      "elapsed_ms": 6.76
     },
     {
       "patient_id": "P011",
@@ -1978,7 +1978,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 5,
-      "elapsed_ms": 9.005
+      "elapsed_ms": 7.031
     },
     {
       "patient_id": "P012",
@@ -1990,7 +1990,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 1,
-      "elapsed_ms": 8.357
+      "elapsed_ms": 6.813
     },
     {
       "patient_id": "P013",
@@ -2002,7 +2002,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 2,
-      "elapsed_ms": 9.644
+      "elapsed_ms": 7.084
     },
     {
       "patient_id": "P014",
@@ -2014,7 +2014,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 0,
-      "elapsed_ms": 8.333
+      "elapsed_ms": 6.609
     },
     {
       "patient_id": "P015",
@@ -2026,7 +2026,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 17,
-      "elapsed_ms": 9.826
+      "elapsed_ms": 8.245
     },
     {
       "patient_id": "P016",
@@ -2038,7 +2038,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 5,
-      "elapsed_ms": 8.884
+      "elapsed_ms": 7.052
     },
     {
       "patient_id": "P017",
@@ -2050,7 +2050,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 3,
-      "elapsed_ms": 8.946
+      "elapsed_ms": 6.796
     },
     {
       "patient_id": "P018",
@@ -2062,7 +2062,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 38,
-      "elapsed_ms": 10.058
+      "elapsed_ms": 9.317
     },
     {
       "patient_id": "P019",
@@ -2074,7 +2074,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 7,
-      "elapsed_ms": 8.334
+      "elapsed_ms": 7.201
     },
     {
       "patient_id": "P020",
@@ -2086,7 +2086,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 18,
-      "elapsed_ms": 8.832
+      "elapsed_ms": 8.084
     },
     {
       "patient_id": "P021",
@@ -2098,7 +2098,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 0,
-      "elapsed_ms": 8.017
+      "elapsed_ms": 6.795
     },
     {
       "patient_id": "P022",
@@ -2110,7 +2110,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 7,
-      "elapsed_ms": 9.02
+      "elapsed_ms": 7.309
     },
     {
       "patient_id": "P023",
@@ -2122,7 +2122,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 14,
-      "elapsed_ms": 10.554
+      "elapsed_ms": 7.978
     },
     {
       "patient_id": "P024",
@@ -2134,7 +2134,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 1,
-      "elapsed_ms": 9.049
+      "elapsed_ms": 6.913
     },
     {
       "patient_id": "P025",
@@ -2146,7 +2146,7 @@
       "phfai_status": "ok",
       "phfai_denominator": 57,
       "phfai_numerator": 5,
-      "elapsed_ms": 9.144
+      "elapsed_ms": 7.107
     },
     {
       "patient_id": "P001",
@@ -2158,7 +2158,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 4,
-      "elapsed_ms": 4.021
+      "elapsed_ms": 3.16
     },
     {
       "patient_id": "P002",
@@ -2170,7 +2170,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 4,
-      "elapsed_ms": 4.173
+      "elapsed_ms": 3.363
     },
     {
       "patient_id": "P003",
@@ -2182,7 +2182,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 0,
-      "elapsed_ms": 3.906
+      "elapsed_ms": 2.905
     },
     {
       "patient_id": "P004",
@@ -2194,7 +2194,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 1,
-      "elapsed_ms": 3.864
+      "elapsed_ms": 3.011
     },
     {
       "patient_id": "P005",
@@ -2206,7 +2206,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 3,
-      "elapsed_ms": 4.089
+      "elapsed_ms": 3.119
     },
     {
       "patient_id": "P006",
@@ -2218,7 +2218,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 2,
-      "elapsed_ms": 4.135
+      "elapsed_ms": 3.028
     },
     {
       "patient_id": "P007",
@@ -2230,7 +2230,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 1,
-      "elapsed_ms": 3.88
+      "elapsed_ms": 3.025
     },
     {
       "patient_id": "P008",
@@ -2242,7 +2242,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 1,
-      "elapsed_ms": 4.145
+      "elapsed_ms": 3.012
     },
     {
       "patient_id": "P009",
@@ -2254,7 +2254,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 1,
-      "elapsed_ms": 3.712
+      "elapsed_ms": 2.974
     },
     {
       "patient_id": "P010",
@@ -2266,7 +2266,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 4,
-      "elapsed_ms": 4.626
+      "elapsed_ms": 3.14
     },
     {
       "patient_id": "P011",
@@ -2278,7 +2278,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 1,
-      "elapsed_ms": 3.385
+      "elapsed_ms": 2.971
     },
     {
       "patient_id": "P012",
@@ -2290,7 +2290,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 1,
-      "elapsed_ms": 3.979
+      "elapsed_ms": 2.991
     },
     {
       "patient_id": "P013",
@@ -2302,7 +2302,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 0,
-      "elapsed_ms": 3.366
+      "elapsed_ms": 2.918
     },
     {
       "patient_id": "P014",
@@ -2314,7 +2314,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 1,
-      "elapsed_ms": 3.353
+      "elapsed_ms": 2.975
     },
     {
       "patient_id": "P015",
@@ -2326,7 +2326,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 1,
-      "elapsed_ms": 3.39
+      "elapsed_ms": 3.007
     },
     {
       "patient_id": "P016",
@@ -2338,7 +2338,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 1,
-      "elapsed_ms": 3.191
+      "elapsed_ms": 2.965
     },
     {
       "patient_id": "P017",
@@ -2350,7 +2350,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 4,
-      "elapsed_ms": 3.8
+      "elapsed_ms": 3.155
     },
     {
       "patient_id": "P018",
@@ -2362,7 +2362,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 2,
-      "elapsed_ms": 3.903
+      "elapsed_ms": 3.114
     },
     {
       "patient_id": "P019",
@@ -2374,7 +2374,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 2,
-      "elapsed_ms": 4.079
+      "elapsed_ms": 3.053
     },
     {
       "patient_id": "P020",
@@ -2386,7 +2386,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 1,
-      "elapsed_ms": 4.159
+      "elapsed_ms": 2.974
     },
     {
       "patient_id": "P021",
@@ -2398,7 +2398,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 3,
-      "elapsed_ms": 4.989
+      "elapsed_ms": 3.114
     },
     {
       "patient_id": "P022",
@@ -2410,7 +2410,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 4,
-      "elapsed_ms": 4.477
+      "elapsed_ms": 3.127
     },
     {
       "patient_id": "P023",
@@ -2422,7 +2422,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 0,
-      "elapsed_ms": 4.31
+      "elapsed_ms": 2.897
     },
     {
       "patient_id": "P024",
@@ -2434,7 +2434,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 1,
-      "elapsed_ms": 4.383
+      "elapsed_ms": 2.977
     },
     {
       "patient_id": "P025",
@@ -2446,7 +2446,7 @@
       "phfai_status": "insufficient_data",
       "phfai_denominator": 4,
       "phfai_numerator": 2,
-      "elapsed_ms": 4.355
+      "elapsed_ms": 3.031
     }
   ]
 }

@@ -20,8 +20,8 @@ SRC_DIR = REPO_ROOT / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from nutriaccess.data import DATASET_STATS  # noqa: E402
-from nutriaccess.evaluate import run_evaluation  # noqa: E402
+from nutriaccess.data import DATASET_STATS, load_meals  # noqa: E402
+from nutriaccess.evaluate import light_distribution, run_evaluation  # noqa: E402
 from nutriaccess.weights import load_weights  # noqa: E402
 
 DISCLAIMER = (
@@ -51,6 +51,7 @@ def main(argv: list[str] | None = None) -> int:
     weights = load_weights(args.config)
     report = run_evaluation(args.cases, config=weights, top_k=args.top_k)
     metrics = report.metrics
+    distribution = light_distribution(load_meals(), weights)
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -100,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
     for name, value, note in rows:
         lines.append(f"| {name} | {_fmt(value)} | {note} |")
     lines.append("")
-    lines.append("### 燈號分布")
+    lines.append("### 推薦結果的燈號分布（200 案例的推薦清單）")
     lines.append("")
     lines.append("| 燈號 | 筆數 |")
     lines.append("| --- | --- |")
@@ -114,10 +115,11 @@ def main(argv: list[str] | None = None) -> int:
     if not metrics["light_distribution"].get("少吃"):
         lines.append("")
         lines.append(
-            "> **本次評估沒有任何推薦落到「少吃」區間。** 這是「暫用權重＋暫用門檻」"
+            "> **本次評估的推薦清單中沒有任何一道落到「少吃」區間。** 這是「暫用權重＋暫用門檻」"
             "尚未校準的結果（最低分 "
             f"{metrics['composite_min']}，仍高於 caution_at），"
             "不是引擎失效；門檻與權重待營養師顧問核定後需重跑本報告（權重版本升級後結果才可比較）。"
+            "全部 93 道菜色的分布見下一節。"
         )
     lines.append("")
     lines.append(
@@ -133,14 +135,70 @@ def main(argv: list[str] | None = None) -> int:
     for reason, count in metrics["excluded_by_reason"].items():
         lines.append(f"| {reason} | {count} |")
     lines.append("")
-    lines.append("## 2. 資料概況")
+    lines.append("## 2. 燈號分布與門檻校準說明")
+    lines.append("")
+    lines.append(
+        f"全部 **{distribution['dishes']} 道菜色模板**在暫用門檻"
+        f"（suitable_at = {distribution['thresholds']['suitable_at']}、"
+        f"caution_at = {distribution['thresholds']['caution_at']}）下的燈號分布："
+    )
+    lines.append("")
+    lines.append("| 燈號 | 筆數 | 占比 |")
+    lines.append("| --- | --- | --- |")
+    total = max(1, distribution["dishes"])
+    for label in ("適合", "留意", "少吃", "資料不足"):
+        count = distribution["counts"].get(label, 0)
+        lines.append(f"| {label} | {count} | {count / total:.0%} |")
+    lines.append("")
+    lines.append(
+        f"綜合分數（0-100）：最小 {distribution['composite']['min']}、"
+        f"中位 {distribution['composite']['median']}、最大 {distribution['composite']['max']}。"
+    )
+    lines.append("")
+    lines.append("分數分布直方圖：")
+    lines.append("")
+    lines.append("| 分數區間 | 菜色數 |")
+    lines.append("| --- | --- |")
+    for bucket, count in sorted(
+        distribution["histogram"].items(), key=lambda item: int(item[0].split("-")[0])
+    ):
+        lines.append(f"| {bucket} | {count} |")
+    lines.append("")
+    if not distribution["counts"].get("少吃"):
+        lines.append(
+            "> **沒有任何餐點落入「少吃」區間。** 最低分 "
+            f"{distribution['composite']['min']} 仍高於 caution_at "
+            f"{distribution['thresholds']['caution_at']}。"
+            "這是**暫用門檻尚未校準**的結果，**不是資料錯誤**："
+            "資料中確實存在高醣（>100 g）、高鈉（>9 000 mg）的菜色，"
+            "但它們目前是被**臨床硬限制**（醣類上限、鈉上限）排除，而不是被燈號判成「少吃」；"
+            "硬限制先篩、不可被任何分數抵銷，因此這個結果在邏輯上是一致的。"
+        )
+        lines.append("")
+    lines.append(
+        "**敏感度說明（僅說明，未套用；設定檔門檻值未被改動，權重版本不變）：** "
+        "若要讓三色燈號大致各占三分之一，門檻需要下移到 "
+        f"caution_at ≈ {distribution['sensitivity']['caution_at_for_thirds']}、"
+        f"suitable_at ≈ {distribution['sensitivity']['suitable_at_for_thirds']} 附近；"
+        "但門檻必須由**營養師／醫師顧問**依臨床分布核定，本專案不自行調整，"
+        "也不為了讓 demo 好看而調參（見 docs/engine_rules.md §2 與 §7）。"
+    )
+    lines.append("")
+    lines.append(
+        "**V1 不採用架構草案的 G-5 規則**（店內 >50% 菜色降級 → 整體燈號上限「留意」）："
+        "GI 恆為 Unknown → 每道菜都是降級評分 → 套用後 176 間店全部只能黃燈，"
+        "會讓 MVP 的三色燈號展示失去意義，且門檻尚未經顧問校準。"
+        "待營養師／醫師顧問核定權重與門檻後，若仍有需要，再以設定檔區塊開啟。"
+    )
+    lines.append("")
+    lines.append("## 3. 資料概況")
     lines.append("")
     lines.append("| 資料集 | 列數 |")
     lines.append("| --- | --- |")
     for name, block in DATASET_STATS.items():
         lines.append(f"| {name} | {block['rows']} |")
     lines.append("")
-    lines.append("## 3. 限制與不可說的話")
+    lines.append("## 4. 限制與不可說的話")
     lines.append("")
     for item in [
         "權重與燈號門檻為暫用值，未經營養師顧問或任何臨床專業人員核定。",

@@ -170,6 +170,11 @@ class RestaurantScore:
 
     The averaging rule is the one flagged as **待確認** in
     ``docs/MVP-範圍與UI設計.md``.
+
+    Note: the architecture draft's rule G-5 (cap the overall light at 「留意」
+    when most dishes are degraded) is **not applied in V1** — GI is always
+    unknown, so every dish is degraded and the cap would make all 176
+    restaurants yellow.  See ``docs/engine_rules.md``.
     """
 
     restaurant_id: str | None
@@ -184,7 +189,6 @@ class RestaurantScore:
     dish_count: int
     degraded: bool
     degraded_ratio: float
-    light_capped: bool
     weights_version: str
     weights_source: str
 
@@ -202,7 +206,6 @@ class RestaurantScore:
             "dish_count": self.dish_count,
             "degraded": self.degraded,
             "degraded_ratio": self.degraded_ratio,
-            "light_capped": self.light_capped,
             "weights_version": self.weights_version,
             "weights_source": self.weights_source,
         }
@@ -573,19 +576,6 @@ def score_restaurant(
         composite = None
         light = LIGHT_INSUFFICIENT
 
-    light_capped = False
-    # Optional rule (architecture draft 03 §2 G-5): when more than a configured
-    # share of the dishes is degraded, the overall light may be capped at
-    # 「留意」.  It is **off unless the configuration enables it** and the
-    # threshold itself comes from the configuration file.
-    restaurant_config = config.raw.get("restaurant", {})
-    cap_enabled = bool(restaurant_config.get("degraded_light_cap_enabled", False))
-    if cap_enabled:
-        cap_ratio = float(restaurant_config["degraded_dish_ratio_threshold"])
-        if degraded_ratio > cap_ratio and light == LIGHT_SUITABLE:
-            light = LIGHT_CAUTION
-            light_capped = True
-
     if composite is None:
         summary = "店內無可用菜色資料，資料不足（不得輸出 0 或 100）。"
     else:
@@ -594,8 +584,6 @@ def score_restaurant(
             f"其中 {suitable} 道適合、{caution} 道留意、{eat_less} 道少吃"
             f"（店內平均取法待確認）。"
         )
-        if light_capped:
-            summary += " 多數菜色資料不完整，整體燈號上限為「留意」。"
 
     if restaurant_id is None and scored:
         restaurant_id = scored[0].restaurant_id
@@ -615,7 +603,6 @@ def score_restaurant(
         dish_count=len(scored),
         degraded=degraded_count > 0,
         degraded_ratio=degraded_ratio,
-        light_capped=light_capped,
         weights_version=config.version,
         weights_source=config.source,
     )
