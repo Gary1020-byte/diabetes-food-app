@@ -244,7 +244,7 @@ V1 **不連 server**：Flutter App 把這個資料包打包在安裝檔內，離
 | `filterDefaults.distanceM` | number[] | 篩選距離四階：500 / 1000 / 2000 / 5000 |
 | `filterDefaults.priceTiers` | number[] | 價位級距 1–5 |
 | `filterDefaults.lightLevels` | string[] | 燈號三態（適合／留意／少吃） |
-| `disclaimer` | string | 「示範版使用型別推論資料與暫用權重，非臨床核定結果。」 |
+| `disclaimer` | string | 「示範版使用型別推論資料與暫用權重，非臨床核定結果。權重為暫用值・待營養師顧問核定（目前沒有營養師／醫師顧問在案，專家適切性評估列為初審後待補）。」 |
 
 ---
 
@@ -253,7 +253,7 @@ V1 **不連 server**：Flutter App 把這個資料包打包在安裝檔內，離
 | 鍵 | 型別 | 說明 |
 | --- | --- | --- |
 | `version` | string | 權重版本（例如 `scoring-v1-provisional-2026-11-29`） |
-| `source` | string | **「暫用值・待營養師顧問核定」** |
+| `source` | string | **「暫用值・待營養師顧問核定」**（目前沒有營養師／醫師顧問在案；專家適切性評估列為初審後待補） |
 | `updatedAt` | string | 設定檔更新日期 |
 | `isProvisional` | bool | 恆 `true`，App 必須顯示「暫用值」標章 |
 | `weights` | object | 五維度權重（carbs／sugar／fiber／gi／cooking_method） |
@@ -265,6 +265,8 @@ V1 **不連 server**：Flutter App 把這個資料包打包在安裝檔內，離
 | `disclaimer` | string | 權重未經臨床或專業人員核定 |
 
 > 權重**只存在於設定檔**；換檔即換行為，程式碼不得寫死任何權重數字。
+> 目前**沒有營養師／醫師顧問在案**，權重與門檻都是暫用值，專家適切性評估列為**初審後待補**；
+> 門檻不為了讓三色燈號好看而自行調整。
 > 匯出的這份 JSON 是 `config/scoring_weights.yaml` 的 App 端副本，兩者必須同版本。
 
 ---
@@ -297,16 +299,17 @@ V1 **不連 server**：Flutter App 把這個資料包打包在安裝檔內，離
 | `counts` | object | `restaurants`／`mealTemplates`／`nutritionReference`／`startPoints` 的實際列數 |
 | `files` | object | 每個檔案的 `bytes` 與 `sha256`（**與實際檔案一致**） |
 | `dataSources` | string[] | NTUFOOD（須標來源、不得再散布）、TFDA |
-| `notIncluded` | string[] | 照片與影像處理、CNFOOD-241／ChineseFoodNet、Google Maps 評論或照片、真實病歷 |
-| `disclaimer` | string | 「示範版使用型別推論資料與暫用權重，非臨床核定結果。」 |
+| `notIncluded` | string[] | 照片／影像處理／照片辨識與視覺模型資料（視覺模型為 V2 規劃）、第三方地圖服務的評論或照片、真實病歷 |
+| `disclaimer` | string | 「示範版使用型別推論資料與暫用權重，非臨床核定結果。權重為暫用值・待營養師顧問核定（目前沒有營養師／醫師顧問在案，專家適切性評估列為初審後待補）。」 |
 
 ---
 
 ## 9. 不在資料包裡的東西（明講）
 
-* **沒有照片、沒有影像處理結果**，也沒有為照片辨識預留的資料欄位。
-* **沒有 CNFOOD-241 / ChineseFoodNet 資料**。
-* **沒有 Google Maps 評論或照片**。
+* **沒有照片、沒有影像處理結果**，也沒有為照片辨識／視覺模型預留的資料欄位
+  （視覺模型為 V2 規劃，V1 完全不碰）。
+* **沒有任何照片辨識或視覺模型資料**。
+* **沒有第三方地圖服務的評論或照片**。
 * **沒有真實病歷**：使用者條件預設不含任何個人資料；研究層的合成病歷留在
   `data/processed/simulated_patients.csv`，**不**進 App 資料包。
 * **沒有價格金額**：NTUFOOD 的 `priceTier` 是 1–5 級距，不是 TWD。

@@ -374,7 +374,7 @@ def light_distribution(
                 "若要讓三色燈號大致各占三分之一，caution_at 需下移到約 "
                 f"{round(third, 1) if third is not None else '—'} 附近、suitable_at 需下移到約 "
                 f"{round(two_thirds, 1) if two_thirds is not None else '—'} 附近；"
-                "實際門檻必須由營養師／醫師顧問依臨床分布核定，本引擎不自行調整。"
+                "實際門檻必須由顧問依臨床分布核定（目前沒有顧問在案），本引擎不自行調整。"
             ),
         },
     }

@@ -8,7 +8,9 @@ no server, no paid model API, no network calls at run time.
 Honest limits (must not be softened in any output):
 
 * The weights in ``config/scoring_weights.yaml`` are **provisional**（暫用值・
-  待營養師顧問核定）; they have not been validated by a dietitian.
+  待營養師顧問核定）.  No dietitian or physician advisor is engaged at this
+  point; the expert appropriateness evaluation is listed as pending after the
+  first review（初審後待補）.
 * GI has **no** legitimate source in this project, so it is always ``Unknown``
   and every score is a degraded score.
 * The dishes are **inferred** from the restaurant genre — they are not any

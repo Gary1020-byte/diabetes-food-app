@@ -5,8 +5,9 @@ from this package.  The export format is JSON (stdlib only, no server, no
 database engine required at runtime); the column names follow
 ``docs/architecture/02_app_contracts.md`` where that document defines them.
 
-Nothing in this module may write photos, run image processing or add data from
-CNFOOD-241 / ChineseFoodNet.
+Nothing in this module may write photos, run image processing or add
+photo-recognition / vision-model data: V1 has none of it (the visual model is
+planned for V2).
 """
 
 from __future__ import annotations
@@ -186,7 +187,11 @@ def _condition_presets(config: Weights) -> dict[str, Any]:
             "genres": "all",
             "lightLevels": ["適合", "留意", "少吃"],
         },
-        "disclaimer": "示範版使用型別推論資料與暫用權重，非臨床核定結果。",
+        "disclaimer": (
+            "示範版使用型別推論資料與暫用權重，非臨床核定結果。"
+            "權重為暫用值・待營養師顧問核定（目前沒有營養師／醫師顧問在案，"
+            "專家適切性評估列為初審後待補）。"
+        ),
     }
 
 
@@ -300,7 +305,11 @@ def export_app_data(
             "sorting": config.sorting,
             "phfai": config.phfai,
             "coverage": config.coverage,
-            "disclaimer": "權重為暫用值・待營養師顧問核定；示範版使用型別推論資料與暫用權重，非臨床核定結果。",
+            "disclaimer": (
+                "示範版使用型別推論資料與暫用權重，非臨床核定結果。"
+                "權重為暫用值・待營養師顧問核定（目前沒有營養師／醫師顧問在案，"
+                "專家適切性評估列為初審後待補）。"
+            ),
         },
     )
 
@@ -323,12 +332,15 @@ def export_app_data(
             "食藥署食品營養成分資料集（TFDA，開放資料）",
         ],
         "notIncluded": [
-            "照片與任何影像處理結果",
-            "CNFOOD-241 / ChineseFoodNet 資料",
-            "Google Maps 評論或照片",
-            "真實病歷",
+            "照片、影像處理結果與任何照片辨識／視覺模型資料（視覺模型為 V2 規劃）",
+            "第三方地圖服務的評論或照片",
+            "真實病歷（V1 只使用合成模擬病歷）",
         ],
-        "disclaimer": "示範版使用型別推論資料與暫用權重，非臨床核定結果。",
+        "disclaimer": (
+            "示範版使用型別推論資料與暫用權重，非臨床核定結果。"
+            "權重為暫用值・待營養師顧問核定（目前沒有營養師／醫師顧問在案，"
+            "專家適切性評估列為初審後待補）。"
+        ),
     }
     manifest["files"] = {
         name: {
