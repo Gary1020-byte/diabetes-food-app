@@ -95,9 +95,18 @@
 
 ```bash
 python scripts/fetch_sources.py     # 取得 NTUFOOD + FDA，寫 data/raw/sources_manifest.json
-python scripts/build_processed.py   # 由 raw 重建 data/processed/*.csv
+python scripts/build_processed.py   # 由 raw 重建 data/processed/*.csv（含合成模擬病歷）
 pytest -q                           # 驗證資料契約（缺檔時自動 skip，不會自己下載）
 ```
+
+`scripts/build_processed.py` 會在最後一併呼叫 `scripts/build_patients.py` 的產生邏輯，
+因此**一條命令**就能得到 `data/processed/` 底下的
+`restaurants.csv`／`nutrition_reference.csv`／`meals.csv`／`simulated_patients.csv`；
+CLI 的 `recommend`／`phfai`／`evaluate` 需要 `simulated_patients.csv` 才不會報
+「required dataset missing」。合成病歷表是**固定**的（無亂數、無時間戳），
+每次重建的 `simulated_patients.csv` 內容與 sha256 皆相同。
+若只想重建食物資料而跳過病歷，可用 `python scripts/build_processed.py --skip-patients`；
+`python scripts/build_patients.py` 仍可單獨執行，只會重寫 `simulated_patients.csv`。
 
 `pytest` 需要 pytest 本身（例如 `pip install pytest` 或 `uv run --with pytest pytest -q`），
 其餘流程只用 Python 標準函式庫。
