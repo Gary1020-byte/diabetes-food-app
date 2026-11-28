@@ -140,8 +140,9 @@ missing >= 2 或 carbs 不可評估 → insufficient
 ### 2.6 `dimensionProvenance` 的產生（bundle builder 執行）
 
 > **要求**：五維度每一個都要標註來源與可信度；不得有維度「來源不明」。
-> `confidence` 詞彙：`Measured` / `Estimated` / `Derived-from-model` / `Unknown`
-> （`Measured` ≡ 企劃書 §4.2 的 `Verified`）。
+> `confidence` 詞彙（**只有三個值**）：`Measured` / `Estimated` / `Unknown`
+> （`Measured` ≡ 企劃書 §4.2 的 `Verified`，即直接取自來源的實測值）。
+> `model-derived` 是 **source** 的值，不是 confidence；V1 沒有任何 `model-derived` 實例。
 
 | 維度 | source | confidence | 產生規則 |
 |---|---|---|---|
@@ -151,9 +152,9 @@ missing >= 2 或 carbs 不可評估 → insufficient
 | `gi` | NULL（無來源） | `Unknown` | 固定；`modelRef` 恆 null |
 | `cooking_method` | `type-inferred` | `Estimated` | 固定；note 必含「由成分推得，非店家揭露的實際工法」 |
 
-**禁止**：不得在任何欄位、UI、文件或報告中把上述維度或權重描述為來自
-CFood／CNFOOD-241 模型；`model-derived` 在 V1 **沒有任何實例**（視覺模型不在 V1）。
-若未來導入，必須改標 `source=model-derived` 並填 `modelRef`（模型名稱／版本／權重檔／授權），
+**禁止**：**V1 不含視覺模型與影像資料**；不得在任何欄位、UI、文件或報告中把上述維度或權重
+描述為來自視覺模型；`model-derived` 在 V1 **沒有任何實例**（擴充點保留給 V2）。
+若日後導入，必須改標 `source=model-derived` 並填 `modelRef`（模型名稱／版本／權重檔／授權），
 見 `03` §8.3 與 `02` §12。
 
 資料集層級的宣告另寫入 `DimensionProvenance` 表（供「紅綠燈說明」頁引用）。
@@ -202,7 +203,7 @@ lo = value × (1 − u)；hi = value × (1 + u)
 |---|---|---|
 | `Measured` | 正常數值（無範圍） | 「來源標示值」 |
 | `Estimated` | **範圍 + 標章** | 標章「估計值」；文案「依型別推論之代表性餐點，非店家實際菜單」 |
-| `Derived-from-model` | **範圍 + 標章** | 標章「模型推導值」；並標明模型／版本（`modelRef`）；**不得**宣稱是 CFood／CNFOOD-241 除非已填 `modelRef` 並通過評估 |
+| （無 `model-derived` 實例） | — | `source=model-derived` 在 V1 **沒有任何實例**（視覺模型屬 V2）；因此缺少維度的 `confidence` 一律是 `Unknown`，不會出現「模型推導值」這種 confidence |
 | `Unknown` | **不得呈現數值** | 只顯示「資料不足」 |
 
 ### 4.1 三層誠實標示（固定文案）

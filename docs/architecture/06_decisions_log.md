@@ -166,19 +166,21 @@ App 執行期間**不連任何自家後端**（無 REST、無 WebSocket、無遙
 
 **決策**
 1. **GI 一律 `Unknown`**：食藥署該資料集不含 GI → 該維度恆為 `null`，**不得**編造、不得反推、
-   不得引用未核實的第三方表，**不得**以任何模型（含 CNFOOD-241）的輸出冒充 GI。
+   不得引用未核實的第三方表，**不得**以任何模型的輸出冒充 GI。
 2. 缺失維度**丟棄並重新正規化權重**，結果標 `degraded=true`，UI 標示降級；
-   店內 >50% 菜色降級 → 整體燈號上限為「留意」。
+   店內 >50% 菜色降級 → 整體燈號上限為「留意」的規則在 **V1 不採用**（理由見 `03` §2）。
 3. 每筆資料帶 `data_sufficiency`（`sufficient` / `partial` / `insufficient`）——**資料不足不是錯誤，要能被表達**。
 4. **不得輸出 0 分或 100 分**：缺資料時丟維度、不足 2 維時顯示「資料不足」；
    分母為 0 的比率（PHFAI）同樣輸出「資料不足」。
-5. **每個維度都要標註來源與可信度**（`Measured` / `Estimated` / `Derived-from-model` / `Unknown`）。
+5. **每個維度都要標註來源與可信度**：`source` ∈ {`TFDA`, `USDA`, `type-inferred`, `model-derived`}、
+   `confidence` ∈ {`Measured`, `Estimated`, `Unknown`}（**只有三個 confidence 值**；
+   `model-derived` 是 source，不是 confidence；V1 沒有任何 `model-derived` 實例）。
 
 **理由**
 - 「GI 沒有資料來源」是硬性事實；評分模型若偷偷補一個 GI 值，等於**在最關鍵的維度上造假**。
-- 企劃書 §4.2 的可信度表已定義 `Verified / Estimated / Unknown`，其中 Unknown 的處理就是
-  「資訊不足，不宣稱符合必要醫療限制」。本專案將維度層級的詞彙細化為
-  `Measured`（≡ Verified）/ `Estimated` / `Derived-from-model` / `Unknown`，語意一致。
+- 企劃書 §4.2 的可信度表已定義三態可信度，其中 Unknown 的處理就是
+  「資訊不足，不宣稱符合必要醫療限制」。本專案統一以 `Measured`（≡ 企劃書的 `Verified`）／
+  `Estimated`／`Unknown` 三值表述，語意一致。
 - 企劃書 §5：「沒有餐點資料時回報『資料不足』，不得以空集合宣稱 0 分或 100 分」——
   本決策把這條原則推廣到**整個評分管線**。
 - 這種「會說不知道」的可信度，在糖尿病健康工具裡比一個漂亮但假的分數更有價值。
@@ -255,8 +257,8 @@ App 執行期間**不連任何自家後端**（無 REST、無 WebSocket、無遙
 
 | # | 事項 | 現況 | 影響 | 需要誰決定 |
 |---|---|---|---|---|
-| U1 | **五維度權重與燈號門檻的來源** | **暫用值・待營養師顧問核定**（`config/scoring_weights.yaml` 的 `source`）。候選：①營養師顧問核定（**目前沒有顧問可用**）②CNFOOD-241 開源模型權重（HF: `YihangF/chinese-food-classifier-weights`，`SEP12_y32-1_state_best.pt`，**未評估、未採用**） | 評分未經專業核定；所有輸出必須帶 `weights_source` 字樣 | PM + 營養師顧問 |
-| U2 | CNFOOD-241 模型的**授權與出處**、以及其類別語意與本專案五維度的**映射方式** | 未確認 | V1 只留擴充點（`NutritionSource` + 拋 `NotImplementedError` 的視覺來源佔位）；**不引入其資料、不處理或存放照片**；若選模型路線，須先完成評估與審閱，並回填 `modelRef` | PM（授權）+ 營養師（語意映射） |
+| U1 | **五維度權重與燈號門檻的來源** | **V1 唯一來源＝營養師／醫師顧問核定**（**目前沒有顧問可用**，權重為暫用值；專家適切性評估列為**初審後待補**）。`config/scoring_weights.yaml` 的 `source` 固定為「暫用值・待營養師顧問核定」 | 評分未經專業核定；所有輸出必須帶 `weights_source` 字樣 | PM + 營養師顧問 |
+| U2 | **視覺模型（V2 roadmap）**的素材授權與出處、以及其輸出與本專案五維度的**映射方式** | 未確認（**非初審前待辦**） | V1 只留擴充點（`NutritionSource` + 拋 `NotImplementedError` 的視覺來源佔位）；**V1 不含視覺模型與影像資料、不處理或存放照片**；V2 若推進，須先完成評估與審閱並回填 `modelRef` | PM（授權）+ 營養師（語意映射） |
 | U3 | `dimension_bands`（碳水／糖／纖維的分段常數）與 `cooking_rules` | **暫用值**，須以 93 筆實際分布校準 | 分段不合理會讓燈號分布退化（全部同色） | 營養師顧問 |
 | U4 | `sorting.w`（H/P/D/F/C 權重）、`price_tier_to_p`、`distance_reference_m`、`confidence_to_c` | **暫用值** | 排序結果 | PM + 營養師顧問 |
 | U5 | `phfai.radius_m` / `min_denominator` / `min_coverage` | **暫用值**（800 / 5 / 0.5） | PHFAI 的「資料不足」判定門檻與生活圈半徑 | 研究負責人 + 專家 |
@@ -264,4 +266,4 @@ App 執行期間**不連任何自家後端**（無 REST、無 WebSocket、無遙
 | U7 | NTUFOOD 資料打包進 demo binary 是否在作者同意範圍內 | 未回覆 | 可否對外散布 App 安裝檔 | PM（去信作者） |
 
 > 在 U1–U5 全部填妥前，**任何文件、UI、報告都不得寫出權重或門檻的數值**，
-> 也不得宣稱相關維度或權重來自 CNFOOD-241／CFood 模型。
+> 也不得宣稱相關維度或權重來自視覺模型（V1 不含視覺模型）。

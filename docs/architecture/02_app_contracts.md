@@ -15,9 +15,9 @@
 >    `confidence` ∈ {`Measured`, `Estimated`, `Unknown`}。
 >    型別推論一律 `type-inferred` ＋ `Estimated`；近似對應標 `Estimated`；GI 一律 `Unknown`。
 >    App 端 UI 必須顯示這個標記（語意照 `ui design.md`：「數字是範圍，僅供參考」）。
-> 3. **視覺模型只留擴充點、不實作**：契約保留可插拔的 `NutritionSource` 介面與一個拋
->    `NotImplementedError` 的視覺來源佔位；**不得引入任何 CNFOOD-241／ChineseFoodNet 資料、
->    不得處理或存放照片**。
+> 3. **視覺模型只留擴充點、不實作（V2 規劃）**：契約保留可插拔的 `NutritionSource` 介面與一個拋
+>    `NotImplementedError` 的視覺來源佔位；**V1 不含視覺模型與影像資料、
+>    不得處理或存放照片**（擴充點保留給 V2，見 `02` §12 與 `05` 的 V2 規劃段落）。
 
 ---
 
@@ -552,7 +552,8 @@ class RestaurantScore {
   final int suitableCount, cautionCount, eatLessCount, insufficientCount;
   final int dishCount;
 
-  /// 整體是否降級（店內 >50% 菜色為降級評分 → 整體燈號最高只能到「留意」）。
+  /// 整體是否降級（**僅記錄**：V1 不套用「>50% 降級 → 上限留意」規則，
+  /// 理由見 03 §2；待營養師／醫師顧問核定後若需要，再以設定檔區塊開啟）。
   final bool degraded;
 
   /// 店內最推薦的一道菜（最高分且非 insufficient）。
@@ -571,7 +572,7 @@ class RestaurantScore {
 | RS1 | 平均值只取 `dataSufficiency != insufficient` 的菜色；`insufficient` 的計入 `insufficientCount` 但不進平均 |
 | RS2 | 沒有任何可用菜色 → `compositeScore = null`，`light = insufficient`，**不得**輸出 0 或 100 |
 | RS3 | 整體燈號門檻與 `LightLevel.classify` 相同（門檻由 `ScoringConfig` 提供） |
-| RS4 | 若店內 **> 50%** 菜色為降級評分（`degraded == true`）→ 整體燈號**上限為「留意」**，並在說明加「多數菜色資料不完整」 |
+| RS4 | **V1 不採用**「店內 > 50% 菜色降級 → 整體燈號上限為「留意」」（理由見 `03` §2「G-5 為何 V1 不採用」）。`degraded` 仍記錄，但不影響整體燈號；待顧問核定後若需要，再以設定檔區塊開啟 |
 | RS5 | `topDish` = 可用菜色中 composite 最高者；全部 insufficient 時為 null |
 
 ---
@@ -909,7 +910,7 @@ class AccessGap {
 
 ---
 
-## 12. 營養來源擴充點（視覺模型＝不在 V1）
+## 12. 營養來源擴充點（V1 不含視覺模型；擴充點保留給 V2）
 
 ```dart
 // lib/domain/nutrition/nutrition_source.dart
@@ -933,8 +934,8 @@ class TfdaNutritionSource implements NutritionSource {
   @override NutritionValue? per100g(String key) => byIngredientKey[key];
 }
 
-/// 視覺／照片來源佔位 —— **V1 不實作**。
-/// 照片辨識／視覺模型＝不在 V1，決賽階段規劃（見 docs/cnfood241_plan.md 的評估路線圖）。
+/// 視覺／照片來源佔位 —— **V1 不實作**（V2 roadmap）。
+/// V1 不含視覺模型與影像資料；營養來源擴充點保留給 V2（見 05 的 V2 規劃段落）。
 class VisionNutritionSource implements NutritionSource {
   @override String get id => 'model-derived';
   @override String get displayNameZh => '照片辨識（視覺模型）';
@@ -943,7 +944,7 @@ class VisionNutritionSource implements NutritionSource {
   @override
   NutritionValue? per100g(String ingredientKey) {
     throw UnimplementedError(
-      '照片辨識／視覺模型不在 V1（決賽階段規劃，見 docs/cnfood241_plan.md 的評估路線圖）',
+      'V1 不含視覺模型與影像資料；營養來源擴充點保留給 V2（見 05 的 V2 規劃段落）',
     );
   }
 }
@@ -954,10 +955,11 @@ class VisionNutritionSource implements NutritionSource {
 | # | 規則 |
 |---|---|
 | VS1 | **視覺模型不在 V1**：`VisionNutritionSource` 只是佔位，`isAvailable() == false`，呼叫即拋 `NotImplementedError` |
-| VS2 | **不得引入任何 CNFOOD-241／ChineseFoodNet 資料**（權重檔、標註、類別定義、資料集一律不進 repo、不進資料包） |
+| VS2 | **V1 不含視覺模型與影像資料**：模型權重檔、標註、類別定義與影像素材一律不進 repo、不進資料包 |
 | VS3 | **不得處理或存放照片**：App 不申請相機權限、不寫入／快取任何影像、不呼叫任何視覺模型；V1 的營養值一律來自 TFDA 參照 + 型別推論的成分明細 |
-| VS4 | `source=model-derived` 在 V1 **沒有任何實例**；一旦導入，必須同時補上 `modelRef`（模型名稱／版本／權重檔／授權）與評估紀錄 |
+| VS4 | `source=model-derived` 在 V1 **沒有任何實例**（擴充點保留給 V2）；一旦導入，必須同時補上 `modelRef`（模型名稱／版本／權重檔／授權）與評估紀錄 |
 | VS5 | 若導入，必須保留本擴充點的介面，不得把模型邏輯寫死進 `MealScorer`／`NutritionLookup` |
 
-> **為什麼保留擴充點**：決賽階段規劃的視覺模型路線需要一個穩定的插拔位置；
-> 但 V1 **只留介面與佔位**，以免在沒有素材、沒有授權、沒有評估的情況下產生「模型算出來」的營養數字。
+> **為什麼保留擴充點**：視覺模型屬於 **V2 roadmap**（不是 V1 的缺憾，也不是已排入初審的工作），
+> 需要一個穩定的插拔位置；但 V1 **只留介面與佔位**，以免在沒有素材、沒有授權、沒有評估的情況下
+> 產生「模型算出來」的營養數字。

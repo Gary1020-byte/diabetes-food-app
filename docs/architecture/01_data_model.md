@@ -12,7 +12,7 @@
 
 | 詞彙 | 型別 | 允許值 | 意義 |
 |---|---|---|---|
-| `confidence`（**營養域**） | TEXT | `Measured` / `Estimated` / `Unknown` | 這個值有多可信。`Measured`＝直接取自來源的實測值（≡ 企劃書 §4.2 的 `Verified`）；`Estimated`＝推估值（含近似對應與型別推論）；`Unknown`＝沒有來源，不得編造 |
+| `confidence`（**營養域**） | TEXT | `Measured` / `Estimated` / `Unknown` | 這個值有多可信。`Measured`＝直接取自來源的實測值；`Estimated`＝推估值（含近似對應與型別推論）；`Unknown`＝沒有來源，不得編造 |
 | `source`（**營養域**） | TEXT | `TFDA` / `USDA` / `type-inferred` / `model-derived` | 這個值從哪來。`TFDA`＝食藥署食品營養成分資料集；`USDA`＝USDA（V1 未使用，保留）；`type-inferred`＝由店家型別推論；`model-derived`＝由模型推導（**V1 未使用**；視覺模型不在 V1） |
 | `data_sufficiency` | TEXT | `sufficient` / `partial` / `insufficient` | **資料不足不是錯誤**，要能被表達 |
 | `provenance_note` | TEXT | 自由文字 | 這筆值怎麼來的、哪裡不確定、什麼是假設 |
@@ -22,7 +22,7 @@
 > - 上表的 `source` / `confidence` 枚舉適用於**營養域**：`nutrition_reference`、
 >   `dish_templates` 的營養欄位與 `dimension_provenance`。
 > - **餐廳域**的 `source` 是資料集層級的值（`NTUFOOD`），不屬於上述營養枚舉。
-> - `model-derived` 在 V1 **沒有任何實例**：照片辨識／視覺模型不在 V1（見 `02` §12）。
+> - `model-derived` 在 V1 **沒有任何實例**：V1 不含視覺模型與影像資料（擴充點保留給 V2，見 `02` §12）。
 
 > `confidence` 詞彙調整說明：為配合「五維度欄位必須標註來源與可信度」的要求，
 > 營養域的 `confidence` 定義為 `Measured` / `Estimated` / `Unknown` 三態；
@@ -80,7 +80,7 @@ A(v) = { carbs(碳水), sugar(糖), fiber(纖維), cooking(烹調方式) }
 
 | # | 規則 |
 |---|---|
-| V1 | **不得宣稱**任何維度、燈號或權重「來自 CFood／CNFOOD-241 模型」。`model-derived` 在 V1 **沒有任何實例**；若未來導入，必須標 `source=model-derived` 並註明模型名稱、版本、權重檔名稱與授權 |
+| V1 | **V1 不含視覺模型與影像資料**；不得宣稱任何維度、燈號或權重「來自視覺模型」。`model-derived` 在 V1 **沒有任何實例**（擴充點保留給 V2）；若日後導入，必須標 `source=model-derived` 並註明模型名稱、版本、權重檔名稱與授權 |
 | V2 | 不得讓 `confidence` 為空或缺欄位；每一維度都要能說出「這個數字從哪來、有多可信」 |
 | V3 | **GI 永遠 `confidence=Unknown`** 且 `source` 為 NULL；不得以任何模型輸出冒充 GI |
 | V4 | **型別推論一律 `source=type-inferred` ＋ `confidence=Estimated`**；**近似對應一律 `confidence=Estimated`** |
@@ -336,7 +336,7 @@ A(v) = { carbs(碳水), sugar(糖), fiber(纖維), cooking(烹調方式) }
 | `source` | `Text` | **是** | — | 營養域枚舉：`TFDA` / `USDA` / `type-inferred` / `model-derived`；**GI 為 NULL（無來源）** |
 | `sourceDetail` | `Text` | 否 | 具體說明（欄位、推導方式、限制） |
 | `confidence` | `Text` | 否 | — | `Measured` / `Estimated` / `Unknown` |
-| `modelRef` | `Text` | 是 | 若為模型推導：模型名稱／版本／權重檔；**V1 恆 NULL**（視覺模型不在 V1，不得填入 CNFOOD-241／ChineseFoodNet 等） |
+| `modelRef` | `Text` | 是 | 若為模型推導：模型名稱／版本／權重檔；**V1 恆 NULL**（V1 不含視覺模型；擴充點保留給 V2） |
 | `note` | `Text` | 否 | 使用者看得懂的說明（「GI 資料不足，評分以可評估維度計算」等） |
 | `updatedAt` | `Text` | 否 | ISO8601 |
 
