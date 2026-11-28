@@ -121,3 +121,6 @@ key.properties
 #   python scripts/fetch_sources.py && python scripts/build_processed.py
 # (see docs/data_provenance.md for the column dictionary)
 /data/
+
+# Graphify generated graph artifacts (rebuild with: graphify extract . --code-only && graphify cluster-only .)
+/graphify-out/
