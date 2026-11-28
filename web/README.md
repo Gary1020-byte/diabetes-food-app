@@ -79,6 +79,10 @@ JSON API（供檢查工具使用）：`/api/meta`、`/api/restaurants`、`/api/r
 
 ### 自我檢查工具
 
+三支工具的 `--base-url` 預設值都是 **http://127.0.0.1:8010**（與上面的啟動指令一致）。
+**若改用其他埠，請帶 `--base-url`**（例如 `--base-url http://127.0.0.1:8020`），
+否則會打到別的服務而拿到 404。
+
 ```bash
 # 契約檢查：燈號必有文字、每個營養數字必有 source/confidence、GI 恆未知、
 #           PHFAI 分子/分母/覆蓋率、Time Gap＝資料不足、Information Gap＝100%

@@ -3,7 +3,7 @@
 Usage (server must be running)::
 
     cd web
-    ../.venv/bin/python tools/capture_screenshots.py --base-url http://127.0.0.1:8000
+    ../.venv/bin/python tools/capture_screenshots.py --base-url http://127.0.0.1:8010
 
 Produces ``web/screenshots/*.png`` (5 shots) including one that blocks the
 OpenStreetMap tile requests to prove the offline fallback works.
@@ -84,7 +84,7 @@ def capture(base_url: str, out_dir: Path) -> list[Path]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Capture demo screenshots.")
-    parser.add_argument("--base-url", default="http://127.0.0.1:8000")
+    parser.add_argument("--base-url", default="http://127.0.0.1:8010")
     parser.add_argument("--out-dir", default=str(SHOTS_DIR))
     args = parser.parse_args(argv)
 

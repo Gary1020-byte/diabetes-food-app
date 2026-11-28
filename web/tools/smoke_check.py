@@ -3,7 +3,7 @@
 Start the server first, then::
 
     cd web
-    ../.venv/bin/python tools/smoke_check.py --base-url http://127.0.0.1:8000
+    ../.venv/bin/python tools/smoke_check.py --base-url http://127.0.0.1:8010
 
 Checks the hard rules of the demo:
   * every traffic light carries a Chinese word (never colour only)
@@ -43,7 +43,7 @@ def walk_strings(node: object):
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Web demo contract smoke check.")
-    parser.add_argument("--base-url", default="http://127.0.0.1:8000")
+    parser.add_argument("--base-url", default="http://127.0.0.1:8010")
     args = parser.parse_args(argv)
     base = args.base_url.rstrip("/")
 

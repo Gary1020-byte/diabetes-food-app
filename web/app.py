@@ -1,9 +1,13 @@
 """FastAPI service for the NutriAccess AI first-review web demo.
 
-Start it with::
+Start it with (the port must match the check tools' default, 8010)::
 
     cd web
-    ../.venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 8000
+    ../.venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 8010
+
+or, from the repository root::
+
+    .venv/bin/python -m uvicorn app:app --app-dir web --host 127.0.0.1 --port 8010
 
 Screens: map home (``/``), restaurant list (``/list``), restaurant detail
 (``/detail/{restaurant_id}``) and PHFAI / access gaps (``/phfai``).

@@ -1,7 +1,7 @@
 """Open every demo page in a real browser and print what it renders.
 
     cd web
-    ../.venv/bin/python tools/check_pages.py --base-url http://127.0.0.1:8000
+    ../.venv/bin/python tools/check_pages.py --base-url http://127.0.0.1:8010
 
 Used as the "actually open every page" evidence for the review: it fails loudly
 when a page shows an error instead of content.
@@ -25,7 +25,7 @@ PAGES = [
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check that every demo page renders.")
-    parser.add_argument("--base-url", default="http://127.0.0.1:8000")
+    parser.add_argument("--base-url", default="http://127.0.0.1:8010")
     args = parser.parse_args(argv)
     base = args.base_url.rstrip("/")
 
