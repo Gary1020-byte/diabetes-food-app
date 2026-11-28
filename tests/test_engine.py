@@ -18,6 +18,7 @@ import os
 import subprocess
 import sys
 import tempfile
+from fnmatch import fnmatch
 from pathlib import Path
 
 import pytest
@@ -60,7 +61,10 @@ def restaurants():
 @pytest.fixture(scope="module")
 def patients():
     if not data.PATIENTS_CSV.exists():
-        pytest.skip("data/processed/simulated_patients.csv missing — run scripts/build_patients.py")
+        pytest.skip(
+            "data/processed/simulated_patients.csv missing — run scripts/build_processed.py "
+            "(it generates the patients too) or scripts/build_patients.py"
+        )
     return data.load_patients()
 
 
@@ -570,9 +574,125 @@ def test_simulated_patients_are_synthetic_and_diverse(patients):
     assert "麩質不耐" in allergies
 
 
+def test_simulated_patients_are_reproducible(patients, tmp_path):
+    """A rebuild of the synthetic patients must be byte-identical.
+
+    The generator has no randomness and no clock input, so the file on disk is
+    exactly what a fresh run produces (same sha256).
+    """
+    import hashlib
+    import importlib.util
+
+    script = REPO_ROOT / "scripts" / "build_patients.py"
+    spec = importlib.util.spec_from_file_location("nutriaccess_build_patients", script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    rebuilt = tmp_path / "simulated_patients.csv"
+    module.write_patients(rebuilt)
+    on_disk = PROCESSED_DIR / "simulated_patients.csv"
+    assert hashlib.sha256(rebuilt.read_bytes()).hexdigest() == hashlib.sha256(
+        on_disk.read_bytes()
+    ).hexdigest()
+
+
+def test_build_processed_also_generates_the_patients(patients, tmp_path):
+    """One command must rebuild the whole processed dataset.
+
+    ``scripts/build_processed.py`` ends by generating the synthetic patients,
+    so a single pipeline run can no longer forget them (the CLI ``recommend``
+    command fails without ``data/processed/simulated_patients.csv``).
+    """
+    import hashlib
+
+    raw_dir = REPO_ROOT / "data" / "raw"
+    if not (raw_dir / "sources_manifest.json").exists():
+        pytest.skip("data/raw is missing — run scripts/fetch_sources.py first")
+
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    (data_dir / "raw").symlink_to(raw_dir, target_is_directory=True)
+
+    result = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "scripts" / "build_processed.py"),
+         "--data-dir", str(data_dir)],
+        capture_output=True,
+        text=True,
+        cwd=str(REPO_ROOT),
+    )
+    assert result.returncode == 0, result.stderr
+
+    generated = data_dir / "processed" / "simulated_patients.csv"
+    assert generated.exists(), "build_processed.py did not generate the patients"
+    assert hashlib.sha256(generated.read_bytes()).hexdigest() == hashlib.sha256(
+        (PROCESSED_DIR / "simulated_patients.csv").read_bytes()
+    ).hexdigest()
+
+
 # --------------------------------------------------------------------------- #
 # 9. V1 must not mention concrete third-party vision datasets
 # --------------------------------------------------------------------------- #
+# The guard protects the **V1 product artefacts**: the engine source, the
+# pipeline scripts, the scoring configuration, the generated reports and the
+# engine documentation (the app data schema, the engine rules, the data
+# provenance record and the architecture contracts).
+#
+# Proposal / review documents are excluded **on purpose**: they legitimately
+# discuss the vision datasets that were ruled out for V1 and why, so naming
+# them there is deliberate documentation, not a V1 leak.  The exclusion list
+# is written out explicitly so the scope is not a matter of guesswork:
+#   * ``docs/proposal_rewrite_notes_*.md`` - rewrite working notes (V2 roadmap)
+#   * ``docs/proposal_review_*.md``        - the reviewer's review report
+#   * ``docs/NutriAccessAI_*.md``          - the proposal itself
+EXCLUDED_PROPOSAL_DOC_PATTERNS = (
+    "proposal_rewrite_notes_*.md",
+    "proposal_review_*.md",
+    "NutriAccessAI_*.md",
+)
+
+# The scanned scope: engine code + engine documentation only.  It is *not*
+# the whole repository and it is *not* all of ``docs/``.
+V1_GUARD_ROOTS = (
+    SRC_DIR / "nutriaccess",
+    REPO_ROOT / "scripts",
+    REPO_ROOT / "config",
+    REPO_ROOT / "reports",
+    REPO_ROOT / "docs" / "app_data_schema.md",
+    REPO_ROOT / "docs" / "engine_rules.md",
+    REPO_ROOT / "docs" / "data_provenance.md",
+    REPO_ROOT / "docs" / "architecture",
+)
+
+# The file types the guard reads (unchanged from the original guard).
+GUARDED_SUFFIXES = {".py", ".md", ".yaml", ".json"}
+
+
+def _is_excluded_proposal_doc(path: Path) -> bool:
+    """True for proposal / review documents that are out of the V1 scope."""
+    return any(fnmatch(path.name, pattern) for pattern in EXCLUDED_PROPOSAL_DOC_PATTERNS)
+
+
+def _v1_guard_targets() -> list[Path]:
+    """The files the V1 guard scans."""
+    targets: list[Path] = []
+    for root in V1_GUARD_ROOTS:
+        # a typo in the scope must fail loudly instead of shrinking the guard
+        assert root.exists(), f"V1 guard root is missing: {root}"
+        if root.is_dir():
+            candidates = sorted(p for p in root.rglob("*") if p.is_file())
+        else:
+            candidates = [root]
+        for path in candidates:
+            if path.suffix not in GUARDED_SUFFIXES:
+                continue
+            if "__pycache__" in path.parts:
+                continue
+            if _is_excluded_proposal_doc(path):
+                continue
+            targets.append(path)
+    return targets
+
+
 def test_v1_files_do_not_name_third_party_vision_datasets():
     """V1 has no photo recognition and no vision model.
 
@@ -582,24 +702,12 @@ def test_v1_files_do_not_name_third_party_vision_datasets():
     the names either.
     """
     needles = ("CN" + "FOOD-241", "Chinese" + "FoodNet")
-    roots = [
-        SRC_DIR / "nutriaccess",
-        REPO_ROOT / "scripts",
-        REPO_ROOT / "config",
-        REPO_ROOT / "docs",
-        REPO_ROOT / "reports",
-    ]
     offenders: list[str] = []
-    for root in roots:
-        for path in root.rglob("*"):
-            if not path.is_file() or path.suffix not in {".py", ".md", ".yaml", ".json"}:
-                continue
-            if "__pycache__" in path.parts:
-                continue
-            text = path.read_text(encoding="utf-8", errors="ignore")
-            for needle in needles:
-                if needle.lower() in text.lower():
-                    offenders.append(f"{path}: {needle}")
+    for path in _v1_guard_targets():
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        for needle in needles:
+            if needle.lower() in text.lower():
+                offenders.append(f"{path}: {needle}")
     assert not offenders, f"concrete third-party dataset names found: {offenders}"
 
 

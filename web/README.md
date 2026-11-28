@@ -39,9 +39,11 @@
 python3 scripts/fetch_sources.py
 
 # 2. 產生 processed CSV（176 餐廳／93 菜色模板／87 食材／25 種型別）
+#    最後一步會一併產生合成模擬病歷，所以跑完這兩支就已經齊全
 python3 scripts/build_processed.py
 
-# 3. 產生研究層用的合成模擬病歷（PHFAI／硬限制篩選需要）
+# 3. （選用）只重寫研究層用的合成模擬病歷（PHFAI／硬限制篩選需要）
+#    病歷表是固定的，重跑結果與 sha256 都不變
 python3 scripts/build_patients.py
 ```
 
@@ -50,7 +52,8 @@ python3 scripts/build_patients.py
 
 **資料為什麼不入版控**：資料必須能由腳本重建（可重現、可稽核），而不是把資料快照放進
 公開版控庫；來源授權與使用邊界記在 `docs/data_provenance.md`。
-要讓評審看到資料夾帶時，請執行上面三支腳本即可取得，**不需要也不應該把 CSV commit 進去**。
+要讓評審看到資料夾帶時，請執行上面第 1、2 支腳本即可取得（`data/processed/simulated_patients.csv`
+會由第 2 支一併產生），**不需要也不應該把 CSV commit 進去**。
 
 ---
 
