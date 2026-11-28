@@ -17,6 +17,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -570,7 +571,52 @@ def test_simulated_patients_are_synthetic_and_diverse(patients):
 
 
 # --------------------------------------------------------------------------- #
-# 9. the dataset statistics
+# 9. V1 must not mention concrete third-party vision datasets
+# --------------------------------------------------------------------------- #
+def test_v1_files_do_not_name_third_party_vision_datasets():
+    """V1 has no photo recognition and no vision model.
+
+    The engine and its documentation therefore must not name concrete
+    third-party vision datasets at all — not even as an exclusion list.  The
+    needles are assembled at run time so that this test file does not contain
+    the names either.
+    """
+    needles = ("CN" + "FOOD-241", "Chinese" + "FoodNet")
+    roots = [
+        SRC_DIR / "nutriaccess",
+        REPO_ROOT / "scripts",
+        REPO_ROOT / "config",
+        REPO_ROOT / "docs",
+        REPO_ROOT / "reports",
+    ]
+    offenders: list[str] = []
+    for root in roots:
+        for path in root.rglob("*"):
+            if not path.is_file() or path.suffix not in {".py", ".md", ".yaml", ".json"}:
+                continue
+            if "__pycache__" in path.parts:
+                continue
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            for needle in needles:
+                if needle.lower() in text.lower():
+                    offenders.append(f"{path}: {needle}")
+    assert not offenders, f"concrete third-party dataset names found: {offenders}"
+
+
+def test_no_advisor_is_claimed_in_the_outputs():
+    """The weights are provisional; no dietitian advisor is engaged (yet)."""
+    from nutriaccess.export import export_app_data
+
+    out = Path(tempfile.mkdtemp())
+    export_app_data(out)
+    disclaimer = json.loads((out / "meta.json").read_text(encoding="utf-8"))["disclaimer"]
+    assert "示範版使用型別推論資料與暫用權重，非臨床核定結果。" in disclaimer
+    assert "目前沒有營養師／醫師顧問在案" in disclaimer
+    assert "初審後待補" in disclaimer
+
+
+# --------------------------------------------------------------------------- #
+# 10. the dataset statistics
 # --------------------------------------------------------------------------- #
 def test_dataset_stats_report_rows_missing_rate_and_coverage(restaurants, meals):
     stats = data.dataset_stats()

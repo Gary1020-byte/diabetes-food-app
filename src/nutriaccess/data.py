@@ -7,7 +7,8 @@ they are rebuilt from public sources and must not be redistributed.
 
 Only the NTUFOOD restaurant list (176 records, used with the author's written
 permission) and the Taiwan Food and Drug Administration nutrition dataset are
-used.  No CNFOOD-241 / ChineseFoodNet data, no photos, no image processing.
+used.  V1 contains **no photo-recognition or vision-model data** (the visual
+model is planned for V2), no photos and no image processing.
 """
 
 from __future__ import annotations
