@@ -10,6 +10,13 @@ ranking and PHFAI) on synthetic scenarios（模擬情境）.
 
 The output lives under ``data/processed/`` which is **not** version controlled
 (see ``docs/data_provenance.md``); this script is the reproducible source.
+
+**Determinism**: the patient table below is a fixed, hand-written list.  No
+randomness, no clock and no environment input is involved, so the same table
+always produces a byte-identical ``simulated_patients.csv`` (same sha256 on
+every rebuild).  ``scripts/build_processed.py`` calls :func:`write_patients`
+at the end of its run so that one command rebuilds the whole processed
+dataset, including the synthetic patients.
 """
 
 from __future__ import annotations
@@ -114,13 +121,23 @@ def build_rows() -> list[dict[str, str]]:
     return rows
 
 
-def main() -> int:
-    PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+def write_patients(out_csv: Path = OUT_CSV) -> list[dict[str, str]]:
+    """Write the synthetic patients to ``out_csv`` and return the written rows.
+
+    The output is a pure function of the fixed :data:`PATIENTS` table, so
+    repeated calls with the same table produce byte-identical files.
+    """
+    out_csv.parent.mkdir(parents=True, exist_ok=True)
     rows = build_rows()
-    with OUT_CSV.open("w", encoding="utf-8", newline="") as handle:
+    with out_csv.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=HEADER)
         writer.writeheader()
         writer.writerows(rows)
+    return rows
+
+
+def main() -> int:
+    rows = write_patients(OUT_CSV)
 
     groups: dict[str, int] = {}
     for row in rows:
