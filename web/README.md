@@ -61,18 +61,18 @@ python3 scripts/build_patients.py
 python3 -m venv .venv
 .venv/bin/pip install -r web/requirements.txt
 
-# 啟動（在 repo 根目錄執行）
-.venv/bin/python -m uvicorn app:app --app-dir web --host 127.0.0.1 --port 8000
+# 啟動（在 repo 根目錄執行；8010 為本次實測埠，8000 若已被占用可自行換埠）
+.venv/bin/python -m uvicorn app:app --app-dir web --host 127.0.0.1 --port 8010
 ```
 
 開啟：
 
 | 網址 | 畫面 |
 | --- | --- |
-| http://127.0.0.1:8000/ | 地圖首頁（176 個餐廳節點） |
-| http://127.0.0.1:8000/list | 餐廳列表 |
-| http://127.0.0.1:8000/detail/R003 | 餐廳詳情（範例：大福利排骨大王） |
-| http://127.0.0.1:8000/phfai | PHFAI／取得缺口 |
+| http://127.0.0.1:8010/ | 地圖首頁（176 個餐廳節點） |
+| http://127.0.0.1:8010/list | 餐廳列表 |
+| http://127.0.0.1:8010/detail/R003 | 餐廳詳情（範例：大福利排骨大王） |
+| http://127.0.0.1:8010/phfai | PHFAI／取得缺口 |
 
 JSON API（供檢查工具使用）：`/api/meta`、`/api/restaurants`、`/api/restaurants/{id}`、
 `/api/phfai?patient=P011&origin=gongguan`、`/api/dataset`（CSV）、`/api/health`。
@@ -82,14 +82,14 @@ JSON API（供檢查工具使用）：`/api/meta`、`/api/restaurants`、`/api/r
 ```bash
 # 契約檢查：燈號必有文字、每個營養數字必有 source/confidence、GI 恆未知、
 #           PHFAI 分子/分母/覆蓋率、Time Gap＝資料不足、Information Gap＝100%
-.venv/bin/python web/tools/smoke_check.py --base-url http://127.0.0.1:8000
+.venv/bin/python web/tools/smoke_check.py --base-url http://127.0.0.1:8010
 
 # 逐頁用真實瀏覽器開啟，確認畫面有內容
 .venv/bin/pip install playwright && .venv/bin/playwright install chromium
-.venv/bin/python web/tools/check_pages.py --base-url http://127.0.0.1:8000
+.venv/bin/python web/tools/check_pages.py --base-url http://127.0.0.1:8010
 
 # 重新產生截圖到 web/screenshots/
-.venv/bin/python web/tools/capture_screenshots.py --base-url http://127.0.0.1:8000
+.venv/bin/python web/tools/capture_screenshots.py --base-url http://127.0.0.1:8010
 ```
 
 ---

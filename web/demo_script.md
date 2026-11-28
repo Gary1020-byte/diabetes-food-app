@@ -1,7 +1,7 @@
 # 初審錄影腳本（Web 示範線）＋ 現場問答
 
 * 目標長度：**45 秒**（可裁成 30 秒，保留 1–4 段即可）
-* 畫面：`http://127.0.0.1:8000/`
+* 畫面：`http://127.0.0.1:8010/`
 * 錄音時請把 `weights_version`（`scoring-v1-provisional-2026-11-29`）與
   `weights_source`（`暫用值・待營養師顧問核定`）留在畫面上。
 
@@ -23,7 +23,7 @@
 
 ### 0:00–0:08　地圖首頁
 
-* **操作**：開 `http://127.0.0.1:8000/`，滑鼠停在畫面右上圖例，再掃過地圖上的節點。
+* **操作**：開 `http://127.0.0.1:8010/`，滑鼠停在畫面右上圖例，再掃過地圖上的節點。
 * **旁白**：
   > 「這是 NutriAccess AI 的初審 Web 示範版，畫面對應 MVP 文件的地圖主畫面。
   > 地圖上 176 個節點就是台大周邊的餐廳，顏色、形狀、符號和文字同時標示燈號，
@@ -120,7 +120,7 @@
 ## 3. 錄影前的檢查清單
 
 * [ ] `python3 scripts/fetch_sources.py` → `scripts/build_processed.py` → `scripts/build_patients.py` 已跑完（`data/processed/` 有 4 個 CSV）
-* [ ] `.venv/bin/python -m uvicorn app:app --app-dir web --host 127.0.0.1 --port 8000` 已啟動
+* [ ] `.venv/bin/python -m uvicorn app:app --app-dir web --host 127.0.0.1 --port 8010` 已啟動
 * [ ] `web/tools/smoke_check.py` 與 `web/tools/check_pages.py` 都通過
 * [ ] 錄影畫面右上顯示 `scoring-v1-provisional-2026-11-29` 與 `暫用值・待營養師顧問核定`
 * [ ] 錄影時停留在四個畫面各一次，缺口頁要停在 Time Gap＝資料不足、Information Gap＝100%
