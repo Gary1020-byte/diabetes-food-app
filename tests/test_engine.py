@@ -312,6 +312,47 @@ def test_hard_constraints_are_applied_before_the_ranking(patients, meals, restau
     assert result.excluded_reasons["allergen"] > 0
 
 
+def test_restaurant_light_is_not_capped_by_the_degraded_ratio(meals, config):
+    """G-5 is not applied in V1: a fully degraded restaurant may still be green.
+
+    GI is unknown for every dish, so every dish is degraded.  Capping the
+    overall light at 「留意」 would make all 176 restaurants yellow and would
+    destroy the three-colour demo, so the rule (and its toggle) was removed.
+    """
+    restaurant_meals = [m for m in meals if m.genre == "Light"]
+    assert restaurant_meals
+    scores = [scoring.score_meal(m, config) for m in restaurant_meals]
+    assert all(score.degraded for score in scores), "every V1 dish is degraded"
+    restaurant = scoring.score_restaurant(restaurant_meals, config)
+    assert restaurant.degraded_ratio == 1.0
+    assert restaurant.composite_score is not None
+    assert restaurant.light == scoring.light_level(restaurant.composite_score, config)
+    assert not hasattr(restaurant, "light_capped")
+    # the engine must not carry a G-5 toggle at all
+    assert "restaurant" not in config.raw
+
+
+def test_light_distribution_reports_the_observed_gap(meals, config):
+    distribution = evaluate.light_distribution(meals, config)
+    assert distribution["dishes"] == len(meals)
+    assert sum(distribution["counts"].values()) == len(meals)
+    assert set(distribution["counts"]) == {"適合", "留意", "少吃", "資料不足"}
+    # the thresholds reported are the ones in the configuration file
+    assert distribution["thresholds"]["suitable_at"] == float(
+        config.light_thresholds["suitable_at"]
+    )
+    assert distribution["thresholds"]["caution_at"] == float(
+        config.light_thresholds["caution_at"]
+    )
+    composite = distribution["composite"]
+    assert composite["min"] <= composite["median"] <= composite["max"]
+    # the sensitivity block is informative only: it must not move the thresholds
+    sensitivity = distribution["sensitivity"]
+    assert "未套用" in sensitivity["note"]
+    assert float(config.light_thresholds["suitable_at"]) == 70.0
+    assert float(config.light_thresholds["caution_at"]) == 45.0
+
+
 # --------------------------------------------------------------------------- #
 # 4. PHFAI
 # --------------------------------------------------------------------------- #

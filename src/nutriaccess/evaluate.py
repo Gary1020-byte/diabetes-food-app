@@ -11,6 +11,7 @@ method is mechanically reproducible.
 
 from __future__ import annotations
 
+import math
 import statistics
 import time
 from dataclasses import dataclass, field
@@ -304,3 +305,76 @@ def run_evaluation(
     )
 
 
+
+
+# --------------------------------------------------------------------------- #
+# light-level distribution and threshold sensitivity
+# --------------------------------------------------------------------------- #
+def _percentile(sorted_values: Sequence[float], fraction: float) -> float | None:
+    """Linear-interpolated percentile of an already sorted sequence."""
+    if not sorted_values:
+        return None
+    position = (len(sorted_values) - 1) * fraction
+    lower = math.floor(position)
+    upper = math.ceil(position)
+    if lower == upper:
+        return float(sorted_values[int(position)])
+    weight = position - lower
+    return float(sorted_values[lower] + (sorted_values[upper] - sorted_values[lower]) * weight)
+
+
+def light_distribution(
+    meals: Sequence[Meal],
+    config: Weights | None = None,
+) -> dict[str, Any]:
+    """The light-level distribution of every dish at the configured thresholds.
+
+    Besides the counts this returns a **sensitivity statement**: which
+    threshold levels would produce a three-colour split over the observed
+    dishes.  The thresholds in the configuration file are **never** modified
+    here — this is a description for the dietitian review, not a calibration.
+    """
+    config = config or default_weights()
+    context = get_nutrition_context()
+    scores = [score_meal(meal, config, context) for meal in meals]
+
+    counts = {"適合": 0, "留意": 0, "少吃": 0, "資料不足": 0}
+    composites: list[float] = []
+    for score in scores:
+        counts[score.light] = counts.get(score.light, 0) + 1
+        if score.composite_score is not None:
+            composites.append(float(score.composite_score))
+    composites.sort()
+
+    histogram: dict[str, int] = {}
+    for value in composites:
+        bucket = f"{int(value // 10) * 10}-{int(value // 10) * 10 + 9}"
+        histogram[bucket] = histogram.get(bucket, 0) + 1
+
+    suitable_at = float(config.light_thresholds["suitable_at"])
+    caution_at = float(config.light_thresholds["caution_at"])
+    third = _percentile(composites, 1 / 3)
+    two_thirds = _percentile(composites, 2 / 3)
+
+    return {
+        "dishes": len(scores),
+        "thresholds": {"suitable_at": suitable_at, "caution_at": caution_at},
+        "counts": counts,
+        "composite": {
+            "min": round(min(composites), 1) if composites else None,
+            "median": round(statistics.median(composites), 1) if composites else None,
+            "max": round(max(composites), 1) if composites else None,
+        },
+        "histogram": histogram,
+        "sensitivity": {
+            "note": "敏感度說明用，未套用：設定檔的門檻值未被改動。",
+            "caution_at_for_thirds": round(third, 1) if third is not None else None,
+            "suitable_at_for_thirds": round(two_thirds, 1) if two_thirds is not None else None,
+            "explanation": (
+                "若要讓三色燈號大致各占三分之一，caution_at 需下移到約 "
+                f"{round(third, 1) if third is not None else '—'} 附近、suitable_at 需下移到約 "
+                f"{round(two_thirds, 1) if two_thirds is not None else '—'} 附近；"
+                "實際門檻必須由營養師／醫師顧問依臨床分布核定，本引擎不自行調整。"
+            ),
+        },
+    }
