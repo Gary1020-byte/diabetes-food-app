@@ -113,3 +113,11 @@ app.*.map.json
 !.env.example
 local.properties
 key.properties
+
+# Data — raw + processed datasets are NOT version controlled.
+# Reason: this repo is public and the upstream NTUFOOD repo ships no explicit
+# LICENSE file, so the restaurant data must not be redistributed from here.
+# Rebuild everything with:
+#   python scripts/fetch_sources.py && python scripts/build_processed.py
+# (see docs/data_provenance.md for the column dictionary)
+/data/
