@@ -16,21 +16,15 @@
 `flutter analyze` → **No issues found**（0 error/warning/info）｜`flutter test` → **13 passed**｜
 `flutter build web --release` → **✓ Built build/web**｜`flutter build apk --debug` → **✓ Built app-debug.apk**｜
 `python app/tool/verify_against_engine.py` → **differences: 0**
-APK：`app/build/app/outputs/flutter-apk/app-debug.apk`，**162,828,966 bytes**，sha256
-`2bb053d968f5da693c88e179ae214176bd74fdbfa464e61842ebaecc98aa39a6`；package `com.nutriaccess.nutriaccess`、
-minSdk 24／targetSdk 36、權限僅 `INTERNET`；`app/build/` 已被 `.gitignore` 排除，**未進版控**。
-JDK 25 原為 JRE（無 `javac`），已補裝同版本 `openjdk-25-jdk-headless`（只加 javac，未改專案設定、未降級）。
+APK：`app/build/app/outputs/flutter-apk/app-debug.apk`，**162,828,966 bytes**，sha256 `2bb053d968f5da693c88e179ae214176bd74fdbfa464e61842ebaecc98aa39a6`；package `com.nutriaccess.nutriaccess`、minSdk 24／targetSdk 36、權限僅 `INTERNET`；`app/build/` 已被 `.gitignore` 排除，**未進版控**；JDK 25 原為 JRE（無 `javac`），已補裝同版本 `openjdk-25-jdk-headless`（只加 javac，未改專案設定、未降級）。
 
 ## 3. 一致性（`reports/dart_engine_parity.md`）
 
-**差異筆數 0**：93 道菜色的燈號＋分數、176 間餐廳的整體分數、8 個起點的 PHFAI（分子／分母／指數／五項缺口）全一致；
-唯一差異是**顯示標籤**（引擎 `model-derived` vs App 依契約 §12 VS4 標 `TFDA`＋`Estimated`），數值相同。
-App 啟動另做執行期自我檢查（裝置端 vs 資料包內引擎值），不一致會跳紅色警告（目前 0 處）。
+**差異筆數 0**：93 道菜色的燈號＋分數、176 間餐廳的整體分數、8 個起點的 PHFAI（分子／分母／指數／五項缺口）全一致；唯一差異是**顯示標籤**（引擎 `model-derived` vs App 依契約 §12 VS4 標 `TFDA`＋`Estimated`），數值相同；App 啟動另做執行期自我檢查（裝置端 vs 資料包內引擎值），不一致會跳紅色警告（目前 0 處）。
 
 ## 4. 截圖（390×844，`app/screenshots/`）
 
-`01_map_home`｜`02_restaurant_list`｜`03_restaurant_detail`｜`04_side_drawer`｜`05_filter_dropdown`＋`05b_filter_traffic_lights`｜`06_dish_detail`
-重現：`cd app && flutter build web --release && cd .. && python app/tool/take_screenshots.py`
+`01_map_home`｜`02_restaurant_list`｜`03_restaurant_detail`｜`04_side_drawer`｜`05_filter_dropdown`＋`05b_filter_traffic_lights`｜`06_dish_detail`；重現：`cd app && flutter build web --release && cd .. && python app/tool/take_screenshots.py`
 
 ## 5. 已知限制
 
@@ -46,5 +40,4 @@ App 啟動另做執行期自我檢查（裝置端 vs 資料包內引擎值），
 
 ## 6. 紀律
 
-根 `README.md`、`ui design.md`、`docs/**`、`src/**`、`web/**` 既有內容未修改；`config/scoring_weights.yaml` 與引擎 canonical 版逐字相同（sha256 已比對）。
-未 push／force push／merge 其他分支，未使用 `git reset`。
+根 `README.md`、`ui design.md`、`docs/**`、`src/**`、`web/**` 既有內容未修改；`config/scoring_weights.yaml` 與引擎 canonical 版逐字相同（sha256 已比對）；未 push／force push／merge 其他分支，未使用 `git reset`。
