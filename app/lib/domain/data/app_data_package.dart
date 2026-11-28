@@ -240,5 +240,7 @@ Meal _mealFromMap(Map<String, Object?> map, Map<String, List<MealIngredient>> in
     dataSufficiency: DataSufficiency.partial,
     provenanceNote: map['provenanceNote']?.toString() ?? '',
     priceTier: _intOrNull(map['priceTier']),
+    engineCompositeScore: _doubleOrNull(map['compositeScore']),
+    engineLight: map['light']?.toString(),
   );
 }

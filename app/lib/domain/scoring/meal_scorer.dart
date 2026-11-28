@@ -67,6 +67,9 @@ class DishScore {
   /// The measured dimension values.
   final DishDimensions dimensions;
 
+  /// The estimated nutrition of the dish (kcal, macros, sodium).
+  final NutritionValue nutrition;
+
   /// The sub-score of every dimension (0..1, higher is better).
   final Map<Dimension, double?> dimensionScores;
 
@@ -139,6 +142,7 @@ class DishScore {
     required this.mealNameZh,
     required this.restaurantId,
     required this.dimensions,
+    required this.nutrition,
     required this.dimensionScores,
     required this.compositeScore,
     required this.light,
@@ -294,6 +298,10 @@ class MealScorer {
       missing: missing,
       degraded: degraded,
     );
+    if (light.kind == LightLevelKind.unresolved || light.kind == LightLevelKind.unknown) {
+      // No light may be shown: say why instead.
+      reasons.insert(0, degradationReason);
+    }
 
     final dimensionNotes = <Dimension, String>{
       Dimension.carbs: '每餐碳水約 ${_round1(meal.nutrition.carbsG)} g（推估值，非店家實際份量）',
@@ -317,6 +325,7 @@ class MealScorer {
         gi: null,
         cookingMethod: cooking.label,
       ),
+      nutrition: meal.nutrition,
       dimensionScores: dimensionScores,
       compositeScore: composite,
       light: light,

@@ -1,122 +1,99 @@
+/// NutriAccess AI — the offline nutrition traffic-light app (V1).
+///
+/// The app ships the whole data package inside itself: it never calls the
+/// Python engine and never talks to a server.  The only network request of
+/// the app is the OpenStreetMap tile request of the map.
+library;
+
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-void main() {
-  runApp(const MyApp());
+import 'ui/app_scope.dart';
+import 'ui/app_state.dart';
+import 'ui/screens/map_home_screen.dart';
+import 'ui/screens/report_error_screen.dart';
+import 'ui/screens/restaurant_detail_screen.dart';
+import 'ui/screens/restaurant_list_screen.dart';
+import 'ui/theme.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final state = await AppState.bootstrap();
+  runApp(NutriAccessApp(state: state));
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+/// The root of the app.
+class NutriAccessApp extends StatelessWidget {
+  /// The application state.
+  final AppState state;
 
-  // This widget is the root of your application.
+  /// Creates a [NutriAccessApp].
+  const NutriAccessApp({super.key, required this.state});
+
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+    return AppScope(
+      state: state,
+      child: MaterialApp(
+        title: 'NutriAccess AI',
+        debugShowCheckedModeBanner: false,
+        theme: buildAppTheme(),
+        home: const _Home(),
+        routes: <String, WidgetBuilder>{
+          '/list': (context) => const RestaurantListScreen(),
+          '/about': (context) => const AboutScreen(),
+          '/restaurant': (context) {
+            final id = ModalRoute.of(context)?.settings.arguments as String?;
+            return RestaurantDetailScreen(restaurantId: id ?? '');
+          },
+        },
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
-  }
+class _Home extends StatelessWidget {
+  const _Home();
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
-    return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
+    final state = AppScope.of(context);
+    if (state.loadError != null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('NutriAccess AI')),
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              const Text(
+                '資料載入失敗',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                state.loadError!,
+                style: const TextStyle(fontSize: 12, color: Colors.black87),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'App 的離線資料包是產生的（未入版控）。請先執行：\n'
+                '  python scripts/fetch_sources.py\n'
+                '  python scripts/build_processed.py\n'
+                '  python scripts/export_app_data.py\n'
+                '  python scripts/build_flutter_assets.py',
+                style: TextStyle(fontSize: 12, height: 1.5),
+              ),
+            ],
+          ),
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ),
-    );
+      );
+    }
+    return const MapHomeScreen();
   }
+}
+
+/// Opens a URL in the browser (the Google Maps link of a restaurant).
+Future<void> openExternal(Uri uri) async {
+  await launchUrl(uri, mode: LaunchMode.externalApplication);
 }

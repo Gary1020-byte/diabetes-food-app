@@ -6,7 +6,6 @@
 /// is kept in [RestaurantScorer.alternativeOverallByBestDish].
 library;
 
-import '../models/models.dart';
 import '../util/rounding.dart';
 import 'light_level.dart';
 import 'meal_scorer.dart';

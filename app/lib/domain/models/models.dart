@@ -351,6 +351,14 @@ class Meal {
   /// The price tier (1..5, `null` = unknown upstream).
   final int? priceTier;
 
+  /// The composite score the **engine** computed for this template (exported
+  /// with the data package).  The app compares it with its own device-side
+  /// computation — a mismatch means the two implementations have drifted.
+  final double? engineCompositeScore;
+
+  /// The traffic light the **engine** computed for this template.
+  final String? engineLight;
+
   /// Creates a [Meal].
   const Meal({
     required this.mealId,
@@ -375,6 +383,8 @@ class Meal {
     required this.dataSufficiency,
     required this.provenanceNote,
     required this.priceTier,
+    this.engineCompositeScore,
+    this.engineLight,
   });
 }
 

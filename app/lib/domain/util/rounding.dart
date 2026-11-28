@@ -47,26 +47,44 @@ double roundLikePython(double value, int digits) {
 /// The exact rational value of a non-negative finite double.
 ({BigInt numerator, BigInt denominator}) _exactFraction(double value) {
   final bits = _doubleBits(value);
-  final rawExponent = ((bits >> 52) & 0x7FF).toInt();
-  var mantissa = bits & 0xFFFFFFFFFFFFF;
+  final rawExponent = ((bits >> 52) & BigInt.from(0x7FF)).toInt();
+  var mantissa = bits & BigInt.from(0xFFFFFFFFFFFFF);
   int exponent;
   if (rawExponent == 0) {
     exponent = -1074;
   } else {
-    mantissa |= 1 << 52;
+    mantissa = mantissa | (BigInt.one << 52);
     exponent = rawExponent - 1075;
   }
   if (exponent >= 0) {
-    return (numerator: BigInt.from(mantissa) << exponent, denominator: BigInt.one);
+    return (numerator: mantissa << exponent, denominator: BigInt.one);
   }
-  return (numerator: BigInt.from(mantissa), denominator: BigInt.one << -exponent);
+  return (numerator: mantissa, denominator: BigInt.one << -exponent);
 }
 
 /// The raw IEEE-754 bits of a double.
-int _doubleBits(double value) {
-  final bytes = ByteData(8)..setFloat64(0, value);
-  return bytes.getUint64(0);
+///
+/// `ByteData.getUint64` is **not** supported by dart2js (the web build) and a
+/// 64 bit `int` is not reliable there either, so the bits are read through an
+/// `Int32List` view of a `Float64List` and assembled with `BigInt` — which
+/// works identically on the VM, on the web and on the device.
+BigInt _doubleBits(double value) {
+  final doubles = Float64List(1);
+  doubles[0] = value;
+  final words = Int32List.view(doubles.buffer);
+  final first = BigInt.from(words[0].toUnsigned(32));
+  final second = BigInt.from(words[1].toUnsigned(32));
+  if (_isLittleEndian) {
+    return (second << 32) | first;
+  }
+  return (first << 32) | second;
 }
+
+/// Whether the platform stores the least significant byte first.
+final bool _isLittleEndian = () {
+  final bytes = ByteData(2)..setUint16(0, 1, Endian.little);
+  return bytes.getUint8(0) == 1;
+}();
 
 /// 10 to the power of [exponent].
 BigInt _pow10(int exponent) {

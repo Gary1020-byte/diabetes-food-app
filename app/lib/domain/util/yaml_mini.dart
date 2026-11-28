@@ -113,9 +113,7 @@ class _Parser {
 
   static List<({int indent, String text})> _tokenize(String text) {
     final tokens = <({int indent, String text})>[];
-    var number = 0;
     for (final raw in text.split('\n')) {
-      number++;
       final line = _stripComment(raw);
       if (line.trim().isEmpty) continue;
       final indent = line.length - line.trimLeft().length;
