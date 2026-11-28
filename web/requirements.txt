@@ -1,0 +1,10 @@
+# Web 示範線的執行相依（標準函式庫 + FastAPI + uvicorn + Leaflet）
+#
+#   python3 -m venv .venv
+#   .venv/bin/pip install -r web/requirements.txt
+#
+# Leaflet 已 vendored 在 web/static/vendor/leaflet/（離線可用），不需 npm。
+# 截圖工具（選用）：.venv/bin/pip install playwright && .venv/bin/playwright install chromium
+
+fastapi>=0.115
+uvicorn[standard]>=0.30
