@@ -67,7 +67,7 @@
 | M0.3 | 研究層最小可執行（替代交付核心） | `src/nutriaccess/`（評分／PHFAI／排序；11 檔）＋ `scripts/run_evaluation.py` → `reports/sample_results.md`（200 組案例） | 研究 | ✅ 已完成（引擎與研究層已驗收；47 項測試通過） |
 | M0.4 | 合成患者 fixtures | 25 組合成病歷（`scripts/build_patients.py` → `data/processed/simulated_patients.csv`；欄位見 `01` §3.2；全部 `is_synthetic=1`；固定表格、每次重建 sha256 相同） | 研究 | ✅ 已完成 |
 | M0.5 | 畫面稿 | Flutter App 五畫面＋菜色詳情已交卷（`app/` 79 檔）；Web 示範線已完成（`web/` 31 檔） | 設計 | ✅ 已完成 |
-| M0.6 | 截圖／錄影 | 截圖已產：App 手機截圖 390×844 共 7 張（`app/screenshots/`）、Web 示範 5 張（`web/screenshots/`）；終端執行錄影待排 | 設計 | 🟡 部分完成（截圖已產，錄影未錄） |
+| M0.6 | 截圖／錄影 | 截圖已產：App 手機截圖 390×844 共 7 張（`app/screenshots/`）、Web 示範 5 張（`web/screenshots/`）；終端執行錄影已產（研究層 asciinema ＋ Web demo 與 App 操作視訊；App 錄影為與 APK 同一份 Dart 程式碼的 web build 瀏覽器錄影，非 APK 實機錄影；存於本機 `~/orca/projects/nutriaccess-recordings/`，未入版控） | 設計 | ✅ 已完成（截圖 12 張 ＋ 錄影 3 支） |
 | M0.7 | 送件 | 初審文件（企劃書為主體）+ 替代交付包（`deliverable/`） | PM | ⏳ 進行中（11/30 23:59 截止） |
 
 ### 2.2 初審 → 決賽（2026-12-01 → 2027-02-13）
@@ -225,7 +225,7 @@
 |---|---|---|
 | 1 | **啟動 Flutter SDK 安裝**（背景執行，不阻塞其他工作）——**✅ 已完成**（Flutter 3.50.1／Dart 3.14.0 可用，Android SDK 已安裝） | M1 完測 |
 | 2 | **M0.3/M0.4 研究層最小可執行**（替代交付的核心）——**✅ 已完成**（研究層 `src/nutriaccess/`，47 項測試通過） | M11 完整化 |
-| 3 | M0.5/M0.6 畫面稿 + 錄影——**🟡 部分完成**（畫面稿與截圖已產：App 7 張、Web 5 張；終端執行錄影未錄） | M12/M13 權重核定 |
+| 3 | M0.5/M0.6 畫面稿 + 錄影——**✅ 已完成**（畫面稿、截圖與錄影皆已產） | M12/M13 權重核定 |
 | 4 | R8：寫信問作者關於 demo binary 的授權範圍 | 取得回覆後決定是否完整打包 |
 | 5 | M0.2 資料管線跑一次（需網路 + `uv run --with pytest`）——**✅ 已完成**（資料管線可重跑且已跑過） | 修正 P1–P5 |
 | 6 | （無——V1 不做視覺模型與其資料來源評估；見 §5 V2 規劃） | 邀請／取得營養師顧問核定（**初審後待補**，R12 / `03` §8.2） |
