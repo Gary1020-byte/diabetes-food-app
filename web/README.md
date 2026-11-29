@@ -95,8 +95,12 @@ JSON API（供檢查工具使用）：`/api/meta`、`/api/restaurants`、`/api/r
 .venv/bin/pip install playwright && .venv/bin/playwright install chromium
 .venv/bin/python web/tools/check_pages.py --base-url http://127.0.0.1:8010
 
-# 重新產生截圖到 web/screenshots/
+# 重新產生截圖到 web/screenshots/（桌機 1280×800 ＋ 手機 390×844 各一組）
 .venv/bin/python web/tools/capture_screenshots.py --base-url http://127.0.0.1:8010
+
+# 設計系統資產（字型／token 表／分段表）與 App 端保持同步，並自我檢查
+.venv/bin/python web/tools/sync_web_assets.py build
+.venv/bin/python web/tools/sync_web_assets.py verify --base-url http://127.0.0.1:8010
 ```
 
 ---
@@ -109,7 +113,11 @@ JSON API（供檢查工具使用）：`/api/meta`、`/api/restaurants`、`/api/r
 | `/list` 餐廳列表 | 畫面 2：餐廳列表（排序切換距離／分數；每一列＝店名、種類＋價位、距離、紅綠燈圓點＋文字、最推薦的一道菜） | 「餐廳列表」區塊 |
 | `/detail/{id}` 餐廳詳情 | 畫面 3：餐廳詳情（整體燈號＋一句話、菜色照分數排序、展開五維度條狀圖、數字是估計值） | 「餐廳詳情」區塊 |
 | `/phfai` PHFAI／取得缺口 | 企劃書 §5 的取得缺口分析（分子／分母／覆蓋率／五項缺口）＋畫面 5 的篩選條件 | 「篩選下拉選單」的條件來源 |
-| 左側欄（圖層／篩選） | 畫面 5：篩選下拉選單（距離、價位、種類、燈號） | 「側邊欄」與「篩選下拉選單」區塊 |
+| 側邊抽屜＋底部 sheet（功能／我的／說明、篩選、起點） | 畫面 5：篩選下拉選單（距離、價位、種類、燈號） | 「側邊欄」與「篩選下拉選單」區塊 |
+
+> **版面已於設計系統改造（Recipe Keeper 契約）換成手機 App 版面**：
+> 頂列 [≡][搜尋列][篩選]、側邊抽屜（功能／我的／說明）、底部 sheet（篩選／起點）、
+> 地圖＋定位鈕＋底部推薦卡；列表與詳情改為卡片式版面。抽屜與 sheet 取代舊版的左側篩選 sidebar。
 
 ---
 
@@ -117,14 +125,16 @@ JSON API（供檢查工具使用）：`/api/meta`、`/api/restaurants`、`/api/r
 
 1. **地圖首頁**：Leaflet ＋ OpenStreetMap 圖磚，176 個餐廳節點；節點以
    **顏色＋形狀＋符號＋文字**四重標示燈號（適合／留意／少吃／資料不足），色盲可讀；
-   右上圖例附各燈號的餐廳與菜色數量；左側欄可切起點、搜尋、依燈號／價位／種類／距離篩選。
-2. **餐廳列表**：店名、種類、價位級距、距離、燈號文字、加權分數、店內最推薦的一道菜；
-   可依距離／分數／店名排序。
-3. **餐廳詳情**：整體燈號與一句話、五維度（碳水／糖／纖維／GI／烹調方式）子分數條狀圖、
-   **每個營養數字都標 source 與 confidence**、權重版本與權重來源、資料來源與限制。
+   頂列 [≡][搜尋列][篩選]；側邊抽屜（功能／我的／說明）內含圖例與權重說明；
+   篩選與起點在底部 sheet；地圖右下有定位鈕，點節點開底部推薦卡。
+2. **餐廳列表**：`< 餐廳` ＋ [距離|分數] 排序；每一列＝●燈號 ＋ 店名 ＋ 型別 ＋ 價位級距 ＋ 距離
+   ＋ 分數，次行為「適合 · 最推薦：…」。
+3. **餐廳詳情**：`< 店名` ＋ 型別·$·距離；整體燈號（顏色＋文字）與誠實說明；
+   菜色清單（**營養值以設定檔分段區間呈現**，例如「碳水 80–100 g」）、點一列展開五維度長條；
+   頁尾為暫用權重／型別推論／PHFAI 入口。
 4. **PHFAI／取得缺口**：分子 `|A|`、分母 `|M|`、PHFAI 值、資料覆蓋率（含各維度覆蓋率）、
    五項取得缺口（Price／Distance／Choice／Time／Information）、硬限制剔除統計、
-   可切換起點與合成模擬病歷。
+   可切換起點與合成模擬病歷；資料不足一律顯示字串而非 0。
 
 ### 燈號規則（引擎 `scoring.py`）
 
@@ -162,23 +172,50 @@ JSON API（供檢查工具使用）：`/api/meta`、`/api/restaurants`、`/api/r
 
 ---
 
-## 7. 截圖
+## 7. 設計系統（Recipe Keeper 契約）
+
+Web 示範線與 Flutter App 共用同一套設計系統，權威契約是 Gary 的
+`DESIGN.en.md`（`/home/gary/services/open-design/.od/projects/698fab0e-…/DESIGN.en.md`），
+對照說明見 `docs/design-system-recipe-keeper.md`。
+
+| 項目 | Web 端的來源 |
+| --- | --- |
+| Token（色票／字級階梯／圓角／動效） | `web/static/css/design_tokens.css`（由 `web/tools/sync_web_assets.py` 從 `app/assets/design_tokens.css` 逐字複製 `:root` 區塊） |
+| 字型 | `web/static/fonts/*.woff2`（Baloo 2 700/800、Nunito 400/700、Noto Sans TC 400/700/900 的 unicode-range 分檔 ＋ Web 專用補丁檔）；`@font-face` 宣告在 `web/static/css/style.css`，全部相對路徑、無外連 |
+| 燈號語意色 | `--light-good / --light-caution / --light-avoid / --light-neutral`（綠／深琥珀／紅／中性），**不受裝飾橘紅影響**；每個燈號＝顏色＋形狀＋圖示＋文字 |
+| 推估值範圍 | `web/static/data/scoring_bands.json`（由 `config/scoring_weights.yaml` 的分段表產生），把推估值呈現為區間而非假精確數字 |
+
+紀律：唯一動效曲線 `cubic-bezier(0.23,1,0.32,1)`、**禁 `ease-in`**、**禁漸層**、
+橘紅一個畫面最多兩個物件、橘紅底上的白字 ≥18px、`:focus-visible` 3px 橘框、
+hover 只動背景／陰影／位移（前景不變淡）、sunken 底上的小字用 `--ink-soft`。
+
+```bash
+# 重建並自我檢查（字型覆蓋、token 一致、無外連、API 字元覆蓋）
+.venv/bin/python web/tools/sync_web_assets.py build
+.venv/bin/python web/tools/sync_web_assets.py verify --base-url http://127.0.0.1:8010
+```
+
+---
+
+## 8. 截圖
 
 `web/screenshots/`（由 `web/tools/capture_screenshots.py` 產生，可重跑）：
+桌機 1280×800 與手機 390×844 各一組。
 
 | 檔案 | 內容 |
 | --- | --- |
-| `01_map_home.png` | 地圖首頁：176 個節點、圖例（燈號＋數量）、左側欄篩選、聲明列 |
-| `02_restaurant_list.png` | 餐廳列表：店名、種類、價位、距離、燈號文字、最推薦菜 |
-| `03_restaurant_detail.png` | 餐廳詳情：整體燈號、五維度條狀圖、每個數字的 source/confidence、權重版本 |
-| `04_phfai_gaps.png` | PHFAI／取得缺口：分子／分母／PHFAI／覆蓋率／五項缺口 |
-| `05_map_offline_fallback.png` | 圖磚被擋掉時的離線 fallback（佔位底圖＋提示，節點仍在） |
+| `01_map_home.png` / `01_map_home_mobile.png` | 地圖首頁：頂列 [≡][搜尋列][篩選]、176 個節點、定位鈕、聲明列 |
+| `02_restaurant_list.png` / `02_restaurant_list_mobile.png` | 餐廳列表：●燈號 ＋ 店名 ＋ 型別 ＋ 價位 ＋ 距離、次行「適合 · 最推薦：…」 |
+| `03_restaurant_detail.png` / `03_restaurant_detail_mobile.png` | 餐廳詳情：整體燈號、菜色清單（營養值以範圍呈現）、展開的五維度長條、source/confidence |
+| `04_phfai_gaps.png` / `04_phfai_gaps_mobile.png` | PHFAI／取得缺口：分子／分母／PHFAI／覆蓋率／五項缺口 |
+| `05_map_offline_fallback.png` / `05_map_offline_fallback_mobile.png` | 圖磚被擋掉時的離線 fallback（佔位底圖＋提示，節點仍在） |
+| `06_side_drawer.png` / `06_side_drawer_mobile.png` | 側邊抽屜：功能／我的／說明、燈號圖例、權重說明 |
 
 錄影腳本與初審問答：`web/demo_script.md`。
 
 ---
 
-## 8. 目錄結構
+## 9. 目錄結構
 
 ```
 web/
@@ -189,12 +226,16 @@ web/
 ├── app.py                 FastAPI 服務與路由
 ├── static/
 │   ├── index.html list.html detail.html phfai.html
-│   ├── css/style.css
+│   ├── css/style.css           樣式（@import design_tokens.css；@font-face 在此）
+│   ├── css/design_tokens.css   ← 從 app/assets/design_tokens.css 逐字複製
+│   ├── fonts/*.woff2           ← App 字型 ＋ Web 專用補丁檔（全本機）
+│   ├── data/scoring_bands.json ← 設定檔分段表（推估值以範圍呈現）
 │   ├── js/{common,map,list,detail,phfai}.js
 │   └── vendor/leaflet/    Leaflet 1.9.4（本地，离線可用）
 ├── tools/
-│   ├── capture_screenshots.py  產生截圖
+│   ├── capture_screenshots.py  產生截圖（桌機＋手機）
 │   ├── check_pages.py          逐頁開啟確認
-│   └── smoke_check.py          契約檢查（標準函式庫）
+│   ├── smoke_check.py          契約檢查（標準函式庫）
+│   └── sync_web_assets.py      設計系統資產同步與自我檢查
 └── screenshots/           截圖輸出
 ```

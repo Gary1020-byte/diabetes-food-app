@@ -1,9 +1,18 @@
 /// The map home screen (screen 1 of the MVP).
 ///
-/// Layout follows `ui design.md`: a search bar on the top, the hamburger on
-/// the left, the map in the middle, the filter button on the right of the
-/// search bar, the locate button on the right of the map and the bottom card
-/// with the selected restaurant.
+/// The layout follows `ui design.md`: a top row (the side-drawer button, the
+/// search field and the filter button), the map as the body, the locate
+/// button on the lower left and the recommendation card of the selected
+/// restaurant at the bottom.
+///
+/// The look follows the design system (contract §1–§7): the warm off-white
+/// ground, white cards with the 20px radius and the soft card shadow, the
+/// display/body type scale and **no vermilion of its own** — the brand accent
+/// stays reserved for the focus ring and the honesty banner.
+///
+/// The map tiles are the only network request of the app; when they cannot
+/// be loaded the screen says so explicitly, because everything else (the data
+/// package, the scoring, the traffic lights) works offline.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +23,7 @@ import '../../domain/recommendation/recommendation_engine.dart';
 import '../../domain/scoring/light_level.dart';
 import '../app_scope.dart';
 import '../theme.dart';
+import '../widgets/cta_button.dart';
 import '../widgets/filter_panel.dart';
 import '../widgets/light_badge.dart';
 import '../widgets/side_drawer.dart';
@@ -34,6 +44,13 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
   final TextEditingController _searchController = TextEditingController();
   ScoredRestaurant? _selected;
   bool _filterOpen = false;
+
+  /// True when a map tile could not be loaded.
+  ///
+  /// The app itself stays usable: only the tiles of OpenStreetMap need the
+  /// network, so the screen shows an explicit notice instead of an empty
+  /// grey map.
+  bool _tilesUnavailable = false;
 
   @override
   void dispose() {
@@ -60,28 +77,69 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
     return Scaffold(
       drawer: const AppSideDrawer(),
       appBar: AppBar(
+        // The top row is a solid warm off-white bar: the search field has to
+        // be readable on top of the map.
+        backgroundColor: DsColors.bg,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        shape: const Border(bottom: BorderSide(color: DsColors.border)),
+        titleSpacing: 4,
         leading: Builder(
-          builder: (context) => IconButton(
-            tooltip: '側邊欄',
-            icon: const Icon(Icons.menu),
-            onPressed: () => Scaffold.of(context).openDrawer(),
+          builder: (context) => DsFocusRing(
+            radius: DsRadii.pill,
+            child: IconButton(
+              tooltip: '側邊欄',
+              icon: const Icon(Icons.menu),
+              onPressed: () => Scaffold.of(context).openDrawer(),
+            ),
           ),
         ),
-        title: TextField(
-          controller: _searchController,
-          onChanged: state.updateSearch,
-          textInputAction: TextInputAction.search,
-          decoration: const InputDecoration(
-            hintText: '搜尋店名…',
-            border: InputBorder.none,
-            isDense: true,
+        title: DsFocusRing(
+          radius: DsRadii.pill,
+          child: TextField(
+            controller: _searchController,
+            onChanged: state.updateSearch,
+            textInputAction: TextInputAction.search,
+            style: DsType.lead.copyWith(color: DsColors.fg),
+            decoration: InputDecoration(
+              hintText: '搜尋店名…',
+              isDense: true,
+              filled: true,
+              fillColor: DsColors.surface,
+              prefixIcon: const Icon(Icons.search, size: 18, color: DsColors.muted),
+              prefixIconConstraints:
+                  const BoxConstraints(minWidth: 36, minHeight: 36),
+              contentPadding:
+                  const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+              border: const OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(DsRadii.pill)),
+                borderSide: BorderSide(color: DsColors.border),
+              ),
+              enabledBorder: const OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(DsRadii.pill)),
+                borderSide: BorderSide(color: DsColors.border),
+              ),
+              // The focus ring of the contract (3px vermilion) is drawn by
+              // [DsFocusRing]; the field itself keeps its hairline border.
+              focusedBorder: const OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(DsRadii.pill)),
+                borderSide: BorderSide(color: DsColors.border),
+              ),
+            ),
           ),
         ),
         actions: <Widget>[
-          IconButton(
-            tooltip: '篩選',
-            icon: Icon(_filterOpen ? Icons.filter_alt : Icons.tune),
-            onPressed: () => setState(() => _filterOpen = !_filterOpen),
+          Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: DsFocusRing(
+              radius: DsRadii.pill,
+              child: IconButton(
+                tooltip: '篩選',
+                icon: Icon(_filterOpen ? Icons.filter_alt : Icons.tune),
+                onPressed: () => setState(() => _filterOpen = !_filterOpen),
+              ),
+            ),
           ),
         ],
       ),
@@ -101,15 +159,23 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 userAgentPackageName: 'com.nutriaccess.nutriaccess',
                 // The map tiles are the only network request of the app; the
-                // data itself is bundled (the app works offline).
+                // data itself is bundled (the app works offline).  A failed
+                // tile is the only reliable sign that the device is offline.
+                errorTileCallback: (TileImage tile, Object error, StackTrace? stackTrace) {
+                  if (_tilesUnavailable) return;
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (!mounted) return;
+                    setState(() => _tilesUnavailable = true);
+                  });
+                },
               ),
               MarkerLayer(
                 markers: <Marker>[
                   for (final item in restaurants)
                     Marker(
                       point: LatLng(item.restaurant.position.lat, item.restaurant.position.lng),
-                      width: 30,
-                      height: 30,
+                      width: 34,
+                      height: 34,
                       child: _RestaurantMarker(
                         light: item.score.light,
                         onTap: () => setState(() => _selected = item),
@@ -124,26 +190,33 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
               ),
             ],
           ),
-          // --- the origin and the weights notice -------------------------- //
+          // --- the notices above the map ---------------------------------- //
           Positioned(
-            top: 8,
-            left: 8,
-            right: 8,
+            top: 12,
+            left: 12,
+            right: 12,
             child: IgnorePointer(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
+                  if (_tilesUnavailable) ...<Widget>[
+                    const _OfflineNotice(),
+                    const SizedBox(height: 6),
+                  ],
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.92),
-                      borderRadius: BorderRadius.circular(8),
+                      color: DsColors.surface.withValues(alpha: 0.94),
+                      borderRadius: BorderRadius.circular(DsRadii.sm),
+                      border: Border.all(color: DsColors.border),
+                      boxShadow: DsShadows.card,
                     ),
                     child: Text(
                       '起點：${state.originLabel ?? state.origin.name}｜'
                       '範圍 ${state.filter.distance.labelZh}｜'
                       '符合條件 ${restaurants.length} 間',
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                      style: DsType.fineprint.copyWith(color: DsColors.fg),
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -154,20 +227,28 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
                   if (state.selfCheckMismatches > 0) ...<Widget>[
                     const SizedBox(height: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFC62828).withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFFC62828)),
+                        color: DsLight.avoid.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(DsRadii.sm),
+                        border: Border.all(color: DsLight.avoid),
                       ),
-                      child: Text(
-                        '自我檢查失敗：${state.selfCheckMismatches}/${state.selfCheckTotal} '
-                        '道菜色的裝置端分數與引擎匯出值不一致，請回報。',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: Color(0xFFC62828),
-                          fontWeight: FontWeight.w700,
-                        ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          const Icon(Icons.error_outline,
+                              size: 14, color: DsLight.avoid),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              '自我檢查失敗：${state.selfCheckMismatches}/${state.selfCheckTotal} '
+                              '道菜色的裝置端分數與引擎匯出值不一致，請回報。',
+                              style:
+                                  DsType.fineprint.copyWith(color: DsColors.fg),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -181,7 +262,7 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () => setState(() => _filterOpen = false),
-                child: const ColoredBox(color: Color(0x33000000)),
+                child: ColoredBox(color: DsColors.fg.withValues(alpha: 0.2)),
               ),
             ),
             Positioned(
@@ -190,25 +271,45 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
               child: FilterPanel(onClose: () => setState(() => _filterOpen = false)),
             ),
           ],
-          // --- the locate button ------------------------------------------ //
+          // --- the locate button (lower left) ---------------------------- //
           Positioned(
-            right: 12,
-            bottom: _selected == null ? 20 : 176,
-            child: FloatingActionButton(
-              heroTag: 'locate',
-              tooltip: '回到我的位置／手動選起點',
-              backgroundColor: Colors.white,
-              foregroundColor: const Color(0xFF2E7D32),
-              onPressed: _showOriginPicker,
-              child: const Icon(Icons.my_location),
+            left: 12,
+            bottom: _selected == null ? 20 : 196,
+            child: DsFocusRing(
+              radius: DsRadii.pill,
+              child: Tooltip(
+                message: '回到我的位置／手動選起點',
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: DsColors.surface,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: DsColors.border),
+                    boxShadow: DsShadows.card,
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    shape: const CircleBorder(),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: _showOriginPicker,
+                      child: const SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: Icon(Icons.my_location,
+                            size: 22, color: DsColors.fg),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
           // --- the bottom card -------------------------------------------- //
           if (_selected != null)
             Positioned(
-              left: 8,
-              right: 8,
-              bottom: 8,
+              left: 12,
+              right: 12,
+              bottom: 12,
               child: _RestaurantCard(
                 item: _selected!,
                 onOpen: () => _openRestaurant(_selected!),
@@ -228,28 +329,37 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
       builder: (context) => SafeArea(
         child: ListView(
           shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(
+            DsSpacing.side,
+            0,
+            DsSpacing.side,
+            DsSpacing.gap,
+          ),
           children: <Widget>[
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text(
-                '定位與起點',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-              ),
+            const Text(
+              '定位與起點',
+              style: DsType.sheetTitle,
             ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: Text(
-                '本版本沒有申請定位權限（V1 離線、零權限），也讀不到裝置位置；'
-                '請手動選擇一個生活圈起點，距離與篩選都依此起點計算。',
-                style: TextStyle(fontSize: 12, color: Colors.black54),
-              ),
+            const SizedBox(height: 6),
+            const Text(
+              '本版本沒有申請定位權限（V1 離線、零權限），也讀不到裝置位置；'
+              '請手動選擇一個生活圈起點，距離與篩選都依此起點計算。',
+              style: DsType.body,
             ),
+            const SizedBox(height: 8),
             for (final point in state.data.startPoints)
               ListTile(
-                title: Text(point.name),
-                subtitle: Text(point.derivationNote, style: const TextStyle(fontSize: 11)),
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  point.name,
+                  style: DsType.bodyBold.copyWith(color: DsColors.fg),
+                ),
+                subtitle: Text(
+                  point.derivationNote,
+                  style: DsType.note.copyWith(color: DsColors.muted),
+                ),
                 trailing: state.origin.id == point.id
-                    ? const Icon(Icons.check, color: Color(0xFF2E7D32))
+                    ? const Icon(Icons.check, color: DsColors.fg)
                     : null,
                 onTap: () {
                   state.updateOrigin(point);
@@ -264,6 +374,40 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
   }
 }
 
+/// The notice that tells the user that the map tiles cannot be loaded.
+///
+/// The app itself keeps working: the data package, the scoring and the
+/// traffic lights are all on the device.
+class _OfflineNotice extends StatelessWidget {
+  const _OfflineNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: DsColors.surface.withValues(alpha: 0.94),
+        borderRadius: BorderRadius.circular(DsRadii.sm),
+        border: Border.all(color: DsColors.border),
+        boxShadow: DsShadows.card,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          const Icon(Icons.cloud_off, size: 15, color: DsColors.fg),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              '地圖圖磚無法載入（可能離線）：餐廳資料與燈號仍可離線使用。',
+              style: DsType.fineprint.copyWith(color: DsColors.fg),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// The marker of a restaurant (the colour is the overall traffic light).
 class _RestaurantMarker extends StatelessWidget {
   final LightLevel light;
@@ -273,19 +417,19 @@ class _RestaurantMarker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = LightColors.of(light);
+    final color = DsLight.of(light);
     return GestureDetector(
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
           color: color,
           shape: BoxShape.circle,
-          border: Border.all(color: Colors.white, width: 2),
-          boxShadow: const <BoxShadow>[
-            BoxShadow(color: Color(0x33000000), blurRadius: 3, offset: Offset(0, 1)),
-          ],
+          // The map pin of the contract: a 34px circle with a 2px white
+          // border and a shadow.
+          border: Border.all(color: DsColors.onWhite, width: 2),
+          boxShadow: DsShadows.card,
         ),
-        child: const Icon(Icons.restaurant, size: 15, color: Colors.white),
+        child: const Icon(Icons.restaurant, size: 16, color: DsColors.onWhite),
       ),
     );
   }
@@ -303,56 +447,96 @@ class _RestaurantCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final restaurant = item.restaurant;
     final dishes = item.score.dishCount;
-    return Card(
-      child: InkWell(
-        onTap: onOpen,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 4, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  LightDot(light: item.score.light),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      restaurant.nameZh,
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
-                      overflow: TextOverflow.ellipsis,
+    final top = item.topDish;
+    final price = item.priceTier == null ? '' : '\$' * item.priceTier!;
+    return Container(
+      decoration: DsCards.decoration,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(DsRadii.md),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Expanded(
+                  child: InkWell(
+                    onTap: onOpen,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 12, 4, 0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Row(
+                            children: <Widget>[
+                              LightDot(light: item.score.light),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  restaurant.nameZh,
+                                  style: DsType.cardTitle
+                                      .copyWith(color: DsColors.fg),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              LightBadge(light: item.score.light),
+                              const SizedBox(width: 8),
+                              Text(
+                                '離你 ${item.distanceM.round()} m',
+                                style:
+                                    DsType.note.copyWith(color: DsColors.inkSoft),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            top == null
+                                ? '店內無可用菜色資料（資料不足）'
+                                : '最推薦：${top.mealNameZh}'
+                                    '${price.isEmpty ? '' : '　$price'}'
+                                    '${top.dimensions.carbsG == null ? '' : '（碳水約 ${top.dimensions.carbsG!.round()} g，推估值）'}',
+                            style: DsType.body.copyWith(color: DsColors.fg),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${restaurant.genreZh}・'
+                            '${item.priceTier == null ? '無價位資料' : '價位 ${item.priceTier} 級'}・'
+                            '店內模板菜色 $dishes 道・${item.score.summaryText}',
+                            style: DsType.fineprint.copyWith(color: DsColors.muted),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  LightBadge(light: item.score.light),
-                  IconButton(
-                    icon: const Icon(Icons.close, size: 18),
-                    onPressed: onClose,
-                    visualDensity: VisualDensity.compact,
-                  ),
-                ],
+                ),
+                // The close button is a sibling of the tap area: a button
+                // inside a button hides the label of the card from the
+                // accessibility tree.
+                IconButton(
+                  tooltip: '關閉',
+                  icon: const Icon(Icons.close, size: 18, color: DsColors.fg),
+                  onPressed: onClose,
+                  visualDensity: VisualDensity.compact,
+                ),
+              ],
+            ),
+            // The primary action of the screen: the black pill of the
+            // contract (`.cta`).
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+              child: CtaButton(
+                label: '查看這間餐廳',
+                onPressed: onOpen,
               ),
-              const SizedBox(height: 2),
-              Text(
-                '${restaurant.genreZh}・${item.priceTier == null ? '無價位資料' : '價位 ${item.priceTier} 級'}・'
-                '離你 ${item.distanceM.round()} m',
-                style: const TextStyle(fontSize: 12, color: Colors.black87),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                item.topDish == null
-                    ? '店內無可用菜色資料（資料不足）'
-                    : '最推薦：${item.topDish!.mealNameZh}'
-                        '${item.topDish!.dimensions.carbsG == null ? '' : '（碳水約 ${item.topDish!.dimensions.carbsG!.round()} g，推估值）'}',
-                style: const TextStyle(fontSize: 12),
-              ),
-              Text(
-                '店內模板菜色 $dishes 道・${item.score.summaryText}',
-                style: const TextStyle(fontSize: 11, color: Colors.black54),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

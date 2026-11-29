@@ -1,5 +1,10 @@
-/// The traffic-light badge: a coloured dot **plus** the Chinese text
-/// (plus an icon) — never a bare colour.
+/// The traffic-light badge: a coloured icon **plus** the Chinese text —
+/// never a bare colour.
+///
+/// The light colours are a **functional** palette (contract §2.2 + deviation
+/// ① of `docs/design-system-recipe-keeper.md`): the decorative vermilion of
+/// the brand never replaces them, and the ground of the badge is never the
+/// brand colour either.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -28,25 +33,31 @@ class LightBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = LightColors.of(light);
+    final Color color = DsLight.of(light);
+    // The tinted ground of the bordered badge lowers the contrast of the
+    // semantic colour (4.06–4.64:1), so the label of that variant is printed
+    // in `--fg` (12.5–14.8:1) while the icon and the border keep the
+    // semantic colour.  The plain variant has no ground, so the label can
+    // carry the colour itself (4.77–6.19:1 on `--bg` / `--surface`).
+    final Color labelColor = bordered ? DsColors.fg : color;
     return Container(
       padding: EdgeInsets.symmetric(horizontal: bordered ? 8 : 6, vertical: 2),
       decoration: BoxDecoration(
         color: bordered ? color.withValues(alpha: 0.12) : Colors.transparent,
         border: bordered ? Border.all(color: color.withValues(alpha: 0.5)) : null,
-        borderRadius: BorderRadius.circular(999),
+        // `--r-sm` — the radius of a badge (contract §4).
+        borderRadius: BorderRadius.circular(DsRadii.sm),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Icon(LightColors.iconOf(light), size: fontSize + 2, color: color),
+          Icon(DsLight.iconOf(light), size: fontSize + 2, color: color),
           const SizedBox(width: 3),
           Text(
             light.labelZh,
-            style: TextStyle(
-              color: color,
+            style: DsType.trust.copyWith(
+              color: labelColor,
               fontSize: fontSize,
-              fontWeight: FontWeight.w700,
             ),
           ),
         ],
@@ -72,7 +83,7 @@ class LightDot extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: LightColors.of(light),
+        color: DsLight.of(light),
         shape: BoxShape.circle,
       ),
     );

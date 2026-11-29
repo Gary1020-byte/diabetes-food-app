@@ -5,6 +5,9 @@
  *      餐點節點（Leaflet 的 DOM marker）仍照原座標顯示，頁面不會空白。
  *   2. 連 Leaflet 本身都載不到 → 改用 canvas 佔位地圖（自算 Web Mercator 投影），
  *      同樣畫出所有餐點與燈號。
+ *
+ * 版面與 Flutter App 一致：頂列 [≡][搜尋列][篩選]、側邊抽屜、地圖、
+ * 定位鈕與底部推薦卡。
  */
 
 const state = {
@@ -17,6 +20,19 @@ const state = {
   canvasZoom: 15,
   originId: null,
 };
+
+/* 燈號的顏色一律取自設計系統的語意色 token（--light-*），不是 API 內的
+   舊 hex；圖示與形狀仍來自 API 的 light token。 */
+const LIGHT_COLOR_VAR = {
+  suitable: 'var(--light-good)',
+  caution: 'var(--light-caution)',
+  restrict: 'var(--light-avoid)',
+  insufficient: 'var(--light-neutral)',
+};
+
+function lightColor(light) {
+  return LIGHT_COLOR_VAR[(light && light.key) || 'insufficient'] || 'var(--light-neutral)';
+}
 
 const els = {};
 
@@ -34,6 +50,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   els.summary = document.getElementById('dataset-summary');
   els.origin = document.getElementById('origin-select');
   els.originNote = document.getElementById('origin-note');
+  els.mapwrap = document.getElementById('mapwrap');
 
   try {
     const [meta, data] = await Promise.all([
@@ -43,16 +60,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     state.meta = meta;
     state.restaurants = data.restaurants;
     state.originId = data.origin.id;
-    renderBackendBanner(meta);
+    renderBackendBanner(meta, 'backend-banner', true);
     els.summary.textContent = `${meta.dataset.restaurants} 間餐廳・${meta.dataset.dishes} 道型別推論餐點・${meta.dataset.genres} 種餐廳型別`;
     buildOrigins(meta, data.origin);
     buildLightFilters(meta);
     buildGenreFilter(data.genres);
     buildLegend(meta);
+    buildWeights(meta);
     initMap(data.origin);
     applyFilters();
   } catch (error) {
-    els.banner.className = 'banner banner-error';
+    els.banner.className = 'banner-error';
     els.banner.textContent = `資料載入失敗：${error.message}。請先執行 scripts/fetch_sources.py 與 scripts/build_processed.py 產生 data/processed/。`;
   }
 });
@@ -79,7 +97,7 @@ function buildLightFilters(meta) {
     <label class="check">
       <input type="checkbox" class="light-check" value="${escapeHtml(item.key)}" checked>
       ${lightBadge(item)}
-      <span class="small subtle">${counts[item.label] || 0} 間</span>
+      <span class="note">${counts[item.label] || 0} 間</span>
     </label>`).join('');
   els.lightFilters.querySelectorAll('.light-check').forEach((box) => {
     box.addEventListener('change', applyFilters);
@@ -95,18 +113,26 @@ function buildGenreFilter(genres) {
 function buildLegend(meta) {
   const counts = (meta.dataset && meta.dataset.restaurant_light_distribution) || {};
   const dishCounts = (meta.dataset && meta.dataset.dish_light_distribution) || {};
-  els.legend.innerHTML = `<h4>圖例（燈號）</h4>`
-    + `<div class="row" style="margin-bottom:6px">${provisionalBadge()}</div>`
+  els.legend.innerHTML = `<p class="drawer__section" style="border-top: 0; padding-top: 0; margin-top: 4px">圖例（燈號）</p>`
+    + `<div class="row" style="margin-bottom: 6px">${provisionalBadge()}</div>`
     + meta.legend.map((item) => `
       <div class="legend-item">
         ${lightBadge(item)}
         <div>
-          <div class="name">${escapeHtml(item.label)}<span class="small subtle">（餐廳 ${counts[item.label] || 0}／菜色 ${dishCounts[item.label] || 0}）</span></div>
-          <div class="desc">${escapeHtml(item.description)}</div>
+          <div class="legend-item__name">${escapeHtml(item.label)}<span class="note">（餐廳 ${counts[item.label] || 0}／菜色 ${dishCounts[item.label] || 0}）</span></div>
+          <div class="legend-item__desc">${escapeHtml(item.description)}</div>
         </div>
       </div>`).join('')
-    + `<div class="small subtle" style="margin-top:6px">${escapeHtml(meta.light_note || '')}</div>`
-    + `<div class="small subtle" style="margin-top:4px">圖磚：© OpenStreetMap 貢獻者</div>`;
+    + `<p class="legend-item__desc" style="margin-top: 6px">${escapeHtml(meta.light_note || '')}</p>`
+    + `<p class="legend-item__desc" style="margin-top: 4px">圖磚：© OpenStreetMap 貢獻者</p>`;
+}
+
+function buildWeights(meta) {
+  const box = document.getElementById('map-weights');
+  if (!box) return;
+  const weights = meta.weights || {};
+  const engine = meta.engine || {};
+  box.innerHTML = `權重版本 <span class="mono">${escapeHtml(weights.version || '?')}</span>｜權重來源 <span class="mono">${escapeHtml(weights.source || '?')}</span>｜評分引擎 <span class="mono">src/nutriaccess</span>（${escapeHtml(engine.scoring_backend || '')}）｜設定檔 <span class="mono">${escapeHtml(engine.config_path || '')}</span>`;
 }
 
 function applyFilters() {
@@ -133,7 +159,7 @@ function applyFilters() {
 
   renderMarkers();
   const count = document.getElementById('filter-count');
-  if (count) count.textContent = `${state.filtered.length} / ${state.restaurants.length}`;
+  if (count) count.textContent = `${state.filtered.length} / ${state.restaurants.length} 間`;
 }
 
 /* ------------------------------------------------------------------ map */
@@ -144,7 +170,7 @@ function initMap(origin) {
     return;
   }
 
-  state.map = L.map('map', { zoomControl: true, attributionControl: true }).setView(
+  state.map = L.map('map', { zoomControl: false, attributionControl: true }).setView(
     [origin.lat, origin.lng], 15,
   );
 
@@ -166,7 +192,7 @@ function initMap(origin) {
   state.markerLayer = L.layerGroup().addTo(state.map);
 
   L.circleMarker([origin.lat, origin.lng], {
-    radius: 6, color: '#14507d', weight: 2, fillColor: '#ffffff', fillOpacity: 1,
+    radius: 6, color: '#1a1a1a', weight: 2, fillColor: '#ffffff', fillOpacity: 1,
   }).addTo(state.map).bindPopup('起點：資料集中心點（台大周邊）');
 
   setTimeout(() => { if (state.map) state.map.invalidateSize(); }, 120);
@@ -188,10 +214,10 @@ function renderMarkers() {
     const light = row.light;
     const icon = L.divIcon({
       className: '',
-      html: `<div class="marker ${escapeHtml(light.shape)}" style="background:${escapeHtml(light.color)}">`
-        + `<span>${escapeHtml(light.symbol)}</span></div>`,
-      iconSize: [18, 18],
-      iconAnchor: [9, 9],
+      html: `<div class="marker ${escapeHtml(light.shape)}" style="background:${lightColor(light)}">`
+        + `${LIGHT_ICONS[light.key] || LIGHT_ICONS.insufficient}</div>`,
+      iconSize: [20, 20],
+      iconAnchor: [10, 10],
       popupAnchor: [0, -10],
     });
     const marker = L.marker([row.lat, row.lng], { icon, title: row.name_zh });
@@ -207,24 +233,29 @@ function popupHtml(row) {
     + `<div>${lightBadge(row.light)}｜${escapeHtml(row.genre_zh)}｜${escapeHtml(priceLabel(row.price_tier))}</div>`
     + `<div>距離起點 ${escapeHtml(fmtDistance(row.distance_m))}｜加權分數 ${row.composite === null ? '資料不足' : row.composite}</div>`
     + (top ? `<div>型別推論餐點（推估）：${escapeHtml(top.meal_name_zh)} ${lightBadge(top.light)}</div>` : '')
-    + `<div class="small subtle">菜色非店家實際菜單・${escapeHtml(row.weights_source || '')}</div>`
+    + `<div class="note">菜色非店家實際菜單・${escapeHtml(row.weights_source || '')}</div>`
     + `<div><a href="/detail/${encodeURIComponent(row.restaurant_id)}">看完整詳情 →</a></div>`;
 }
 
 function showCard(row) {
   const top = (row.top_dishes || [])[0];
   els.card.innerHTML = `
-    <div class="title">${escapeHtml(row.name_zh)} ${lightBadge(row.light)} ${provisionalBadge()}</div>
-    <div class="small subtle">${escapeHtml(row.genre_zh)}｜${escapeHtml(priceLabel(row.price_tier))}｜距離起點 ${escapeHtml(fmtDistance(row.distance_m))}｜${escapeHtml(row.area)}</div>
-    <div style="margin-top:6px">
+    <div class="mapcard__title">${escapeHtml(row.name_zh)} ${lightBadge(row.light)} ${provisionalBadge()}</div>
+    <div class="mapcard__meta">${escapeHtml(row.genre_zh)}｜${escapeHtml(priceLabel(row.price_tier))}｜距離起點 ${escapeHtml(fmtDistance(row.distance_m))}｜${escapeHtml(row.area)}</div>
+    <div class="mapcard__dish">
       ${top ? `型別推論餐點（推估）：<strong>${escapeHtml(top.meal_name_zh)}</strong> ${lightBadge(top.light)}` : '資料不足'}
     </div>
-    <div class="small subtle">${escapeHtml(row.summary_text || '')}</div>
-    <div class="row" style="margin-top:8px">
-      <a class="btn btn-primary" href="/detail/${encodeURIComponent(row.restaurant_id)}">看完整詳情 →</a>
-      <span class="small subtle">分數＝五維度加權（${escapeHtml(row.weights_source || '')}）</span>
+    <div class="mapcard__note">${escapeHtml(row.summary_text || '')}</div>
+    <div class="row" style="margin-top: 10px">
+      <a class="cta" href="/detail/${encodeURIComponent(row.restaurant_id)}">看完整詳情</a>
+      <span class="note">分數＝五維度加權（${escapeHtml(row.weights_source || '')}）</span>
     </div>`;
   els.card.classList.add('on');
+  if (els.mapwrap) {
+    els.mapwrap.classList.add('has-card');
+    /* 定位鈕要讓開底部卡片（卡片高度會隨內容變動）。 */
+    els.mapwrap.style.setProperty('--card-h', `${els.card.offsetHeight + 24}px`);
+  }
 }
 
 /* --------------------------------------------------- canvas fallback map */
@@ -271,6 +302,8 @@ function project(row, canvas) {
 function drawCanvas() {
   const canvas = document.getElementById('fallback-canvas');
   if (!canvas) return;
+  const styles = getComputedStyle(document.documentElement);
+  const mapTone = styles.getPropertyValue('--map-tone').trim() || '#e3d8cb';
   const ratio = window.devicePixelRatio || 1;
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
@@ -279,6 +312,8 @@ function drawCanvas() {
   const ctx = canvas.getContext('2d');
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = mapTone;
+  ctx.fillRect(0, 0, width, height);
 
   ctx.strokeStyle = 'rgba(255,255,255,0.9)';
   ctx.lineWidth = 1;
@@ -289,7 +324,7 @@ function drawCanvas() {
     const point = project(row, canvas);
     if (point.x < -20 || point.x > width + 20 || point.y < -20 || point.y > height + 20) return;
     ctx.beginPath();
-    ctx.fillStyle = row.light.color;
+    ctx.fillStyle = lightColor(row.light);
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 2;
     if (row.light.shape === 'triangle') {

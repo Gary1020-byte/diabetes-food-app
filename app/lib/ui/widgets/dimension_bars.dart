@@ -3,12 +3,17 @@
 /// The GI row shows 「GI 資料不足」 and **no bar at all** — an empty bar would
 /// be misread as a score of zero (rule G-3 of
 /// `docs/architecture/03_scoring_and_phfai_rules.md`).
+///
+/// The bars carry the **functional** light colours of the app (the same
+/// semantic palette as the traffic light: 適合 / 留意 / 少吃), never the
+/// decorative colours of the contract, and they carry nothing but the value.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/models/models.dart';
 import '../../domain/scoring/meal_scorer.dart';
+import '../theme.dart';
 
 /// One dimension row: the label, the bar and the explanation.
 class DimensionBar extends StatelessWidget {
@@ -48,40 +53,44 @@ class DimensionBar extends StatelessWidget {
                 width: 64,
                 child: Text(
                   dimensionLabelsZh[dimension] ?? dimension.name,
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                  style: DsType.feature.copyWith(color: DsColors.fg),
                 ),
               ),
               if (!missing)
                 Expanded(
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
+                    // A pill: the bars of the design system are rounded.
+                    borderRadius: BorderRadius.circular(DsRadii.pill),
                     child: LinearProgressIndicator(
                       value: ratio,
                       minHeight: 10,
-                      backgroundColor: const Color(0xFFE8E8E8),
-                      valueColor: AlwaysStoppedAnimation<Color>(_barColor(ratio)),
+                      // `--border-strong` is the track colour of the system
+                      // (the switch uses the same token for its off track).
+                      backgroundColor: DsColors.borderStrong,
+                      valueColor:
+                          AlwaysStoppedAnimation<Color>(_barColor(ratio)),
                     ),
                   ),
                 ),
               if (missing)
-                const Expanded(
+                Expanded(
                   child: Text(
                     '資料不足（不畫長度，避免被誤讀為 0 分）',
-                    style: TextStyle(fontSize: 12, color: Colors.black45),
+                    style: DsType.note.copyWith(color: DsColors.muted),
                   ),
                 ),
               const SizedBox(width: 8),
               if (value != null)
                 Text(
                   value!,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                  style: DsType.body.copyWith(color: DsColors.fg),
                 ),
             ],
           ),
           const SizedBox(height: 2),
           Text(
             note,
-            style: const TextStyle(fontSize: 11, color: Colors.black54, height: 1.3),
+            style: DsType.fineprint.copyWith(color: DsColors.muted),
           ),
         ],
       ),
@@ -89,9 +98,11 @@ class DimensionBar extends StatelessWidget {
   }
 
   static Color _barColor(double ratio) {
-    if (ratio >= 0.7) return const Color(0xFF2E7D32);
-    if (ratio >= 0.45) return const Color(0xFFF9A825);
-    return const Color(0xFFC62828);
+    // The three steps of the app's own light scale (a score of a dimension
+    // means the same thing as the light of a dish).
+    if (ratio >= 0.7) return DsLight.good;
+    if (ratio >= 0.45) return DsLight.caution;
+    return DsLight.avoid;
   }
 }
 

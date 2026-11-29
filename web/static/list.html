@@ -4,75 +4,96 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>餐廳列表 — NutriAccess AI 初審示範版</title>
-  <link rel="stylesheet" href="/static/css/style.css">
+  <base href="/static/" id="ds-base">
+  <script>
+    /* The FastAPI demo serves the pages at / , /list , /detail/{id} and /phfai
+       while every asset lives under /static/ — and the very same file has to
+       render when it is opened straight from disk (file://).  The base element
+       above fixes the asset root for both cases. */
+    if (location.protocol === 'file:') {
+      document.getElementById('ds-base').href = './';
+    }
+  </script>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div class="app">
-  <header class="topbar">
-    <div class="brand">NutriAccess AI<small>初審 Web 示範線・型別推論資料・暫用權重</small></div>
-    <nav class="nav">
-      <a href="/">地圖首頁</a>
-      <a href="/list">餐廳列表</a>
-      <a href="/phfai">PHFAI／取得缺口</a>
-    </nav>
-    <div class="topbar-right"><span id="dataset-summary">載入中…</span></div>
+
+  <header class="appbar">
+    <a class="iconbtn" href="/" aria-label="回到地圖首頁">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <h1 class="appbar__title">餐廳</h1>
+    <div class="appbar__spacer"></div>
+    <div class="segmented" role="group" aria-label="排序">
+      <button type="button" id="sort-distance" aria-pressed="true">距離</button>
+      <button type="button" id="sort-score" aria-pressed="false">分數</button>
+    </div>
   </header>
 
-  <div class="body">
-    <div class="content content-narrow">
-      <div id="backend-banner" class="banner banner-warn">載入中…</div>
+  <main class="appmain">
+    <div class="column">
 
-      <h1>餐廳列表</h1>
-      <p class="subtle small" style="margin-top:0">
+      <div class="statement" id="backend-banner">載入中…</div>
+
+      <p class="note" id="dataset-summary" style="margin: -6px 0 12px"></p>
+
+      <div class="stack stack--tight" style="margin-bottom: var(--gap)">
+        <div class="searchbox">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+          <input type="search" id="search" placeholder="搜尋店名／種類／區域" aria-label="搜尋店名／種類／區域" autocomplete="off">
+        </div>
+        <div class="chiprow">
+          <span class="chip">
+            <label class="visually-hidden" for="light">燈號</label>
+            <select id="light" aria-label="燈號">
+              <option value="">全部燈號</option>
+              <option value="suitable">只看：適合</option>
+              <option value="caution">只看：留意</option>
+              <option value="restrict">只看：少吃</option>
+              <option value="insufficient">只看：資料不足</option>
+            </select>
+          </span>
+          <span class="chip">
+            <label class="visually-hidden" for="genre">種類</label>
+            <select id="genre" aria-label="種類"><option value="">全部種類</option></select>
+          </span>
+          <span class="note" id="filter-count"></span>
+        </div>
+      </div>
+
+      <p class="lead" style="margin-bottom: 12px">
         對應 MVP 文件「畫面 2：餐廳列表」。每一列顯示店名、種類＋價位、距離、燈號（圏點＋文字）與店內最推薦的一道菜。
         <span id="light-note" class="small"></span>
       </p>
 
-      <div class="list-toolbar">
-        <input type="search" id="search" placeholder="搜尋店名／種類／區域">
-        <select id="sort">
-          <option value="distance">排序：距離（預設）</option>
-          <option value="score">排序：分數</option>
-          <option value="name">排序：店名</option>
-        </select>
-        <select id="light">
-          <option value="">全部燈號</option>
-          <option value="suitable">只看：適合</option>
-          <option value="caution">只看：留意</option>
-          <option value="restrict">只看：少吃</option>
-          <option value="insufficient">只看：資料不足</option>
-        </select>
-        <select id="genre"><option value="">全部種類</option></select>
-        <span class="small subtle" id="filter-count"></span>
-      </div>
-
-      <div class="panel">
-        <table>
-          <thead>
-            <tr>
-              <th>燈號</th>
-              <th>店名</th>
-              <th>種類</th>
-              <th>價位</th>
-              <th>距離</th>
-              <th>加權分數</th>
-              <th>最推薦菜（型別推論・推估）</th>
-            </tr>
-          </thead>
-          <tbody id="rows"></tbody>
-        </table>
-      </div>
+      <table class="restlist">
+        <thead>
+          <tr>
+            <th scope="col">燈號</th>
+            <th scope="col">店名</th>
+            <th scope="col">種類</th>
+            <th scope="col">價位</th>
+            <th scope="col">距離</th>
+            <th scope="col">加權分數</th>
+            <th scope="col">最推薦菜（型別推論・推估）</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
 
       <p class="footer-note">
         燈號＝五維度（碳水／糖／纖維／GI／烹調方式）加權分數；顏色之外一律附文字。
         菜色為依店家名稱與型別推論之代表性餐點，<strong>非店家實際菜單</strong>。
         權重與門檻為暫用值，待營養師顧問核定。
       </p>
+
     </div>
-  </div>
+  </main>
+
 </div>
 
-<script src="/static/js/common.js"></script>
-<script src="/static/js/list.js"></script>
+<script src="js/common.js"></script>
+<script src="js/list.js"></script>
 </body>
 </html>

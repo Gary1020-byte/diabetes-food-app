@@ -4,29 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PHFAI／取得缺口 — NutriAccess AI 初審示範版</title>
-  <link rel="stylesheet" href="/static/css/style.css">
+  <base href="/static/" id="ds-base">
+  <script>
+    /* The FastAPI demo serves the pages at / , /list , /detail/{id} and /phfai
+       while every asset lives under /static/ — and the very same file has to
+       render when it is opened straight from disk (file://).  The base element
+       above fixes the asset root for both cases. */
+    if (location.protocol === 'file:') {
+      document.getElementById('ds-base').href = './';
+    }
+  </script>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div class="app">
-  <header class="topbar">
-    <div class="brand">NutriAccess AI<small>初審 Web 示範線・型別推論資料・暫用權重</small></div>
-    <nav class="nav">
-      <a href="/">地圖首頁</a>
-      <a href="/list">餐廳列表</a>
-      <a href="/phfai">PHFAI／取得缺口</a>
-    </nav>
-    <div class="topbar-right"><span id="dataset-summary">載入中…</span></div>
+
+  <header class="appbar">
+    <a class="iconbtn" href="/" aria-label="回到地圖首頁">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <h1 class="appbar__title">PHFAI／取得缺口</h1>
   </header>
 
-  <div class="body">
-    <div class="content content-narrow" id="phfai-root">
-      <div id="backend-banner" class="banner banner-warn">載入中…</div>
-      <p class="subtle">載入中…</p>
+  <main class="appmain">
+    <div class="column" id="phfai-root">
+      <div class="statement" id="backend-banner">載入中…</div>
+      <p class="lead">載入中…</p>
     </div>
-  </div>
+  </main>
+
 </div>
 
-<script src="/static/js/common.js"></script>
-<script src="/static/js/phfai.js"></script>
+<script src="js/common.js"></script>
+<script src="js/phfai.js"></script>
 </body>
 </html>

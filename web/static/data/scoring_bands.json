@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "web-demo-bands-v1",
+  "version": "scoring-v1-provisional-2026-11-29",
+  "source": "暫用值・待營養師顧問核定",
+  "updatedAt": "2026-11-29",
+  "note": "由 config/scoring_weights.yaml 產生（web/tools/sync_web_assets.py）；分段區間用來把推估值呈現為範圍，不引入任何額外的不確定度常數。",
+  "dimensionBands": {
+    "carbs": {
+      "direction": "lower_is_better",
+      "points": [
+        [
+          0.0,
+          1.0
+        ],
+        [
+          30.0,
+          1.0
+        ],
+        [
+          45.0,
+          0.8
+        ],
+        [
+          60.0,
+          0.6
+        ],
+        [
+          80.0,
+          0.4
+        ],
+        [
+          100.0,
+          0.2
+        ],
+        [
+          120.0,
+          0.05
+        ],
+        [
+          130.0,
+          0.0
+        ]
+      ]
+    },
+    "sugar": {
+      "direction": "lower_is_better",
+      "points": [
+        [
+          0.0,
+          1.0
+        ],
+        [
+          5.0,
+          0.9
+        ],
+        [
+          10.0,
+          0.75
+        ],
+        [
+          15.0,
+          0.6
+        ],
+        [
+          25.0,
+          0.35
+        ],
+        [
+          40.0,
+          0.15
+        ],
+        [
+          60.0,
+          0.0
+        ]
+      ]
+    },
+    "fiber": {
+      "direction": "higher_is_better",
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.25
+        ],
+        [
+          2.0,
+          0.45
+        ],
+        [
+          3.0,
+          0.6
+        ],
+        [
+          5.0,
+          0.75
+        ],
+        [
+          7.0,
+          0.85
+        ],
+        [
+          10.0,
+          1.0
+        ]
+      ]
+    },
+    "gi": {
+      "direction": "lower_is_better",
+      "points": [],
+      "note": "gi 恆為 Unknown（無合法 GI 來源），不設分段表，也不得由其他維度反推。"
+    }
+  }
+}

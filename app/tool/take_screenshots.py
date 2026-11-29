@@ -8,7 +8,9 @@ The script
 1. serves the built web app (``app/build/web``) with a local static server,
 2. opens it in a **390 × 844** phone window (Playwright / Chromium),
 3. walks through the five screens of ``ui design.md`` and writes
-   ``app/screenshots/01…05`` (plus one bonus screen: the dish detail).
+   ``app/screenshots/01…05`` (plus the bonus screens: the dish detail and
+   the pages of the side drawer — the goals, the PHFAI, the traffic-light
+   explanation, the two personal lists and the error report).
 
 Usage:
 
@@ -199,6 +201,49 @@ def _open_goals_page(page) -> bool:
     return _click_text(page, "我的目標")
 
 
+def _open_drawer(page) -> bool:
+    """Open the side drawer (the entry point of every drawer page)."""
+    try:
+        page.get_by_text("側邊欄", exact=True).first.click(timeout=20000)
+        page.wait_for_timeout(1200)
+        return True
+    except Exception:  # pragma: no cover - the drawer is always there
+        return False
+
+
+def _shoot_drawer_page(page, label: str, name: str, note: str, extra=None) -> bool:
+    """Open one page of the side drawer and write its screenshot.
+
+    The page is reached the way the user reaches it: the drawer is opened and
+    the entry is tapped.  ``extra`` is an optional
+    ``(scroll_px, name, note)`` triple: the page is scrolled and a second
+    screenshot is written (the lower half of the PHFAI page, for example).
+    The function returns ``False`` when the entry is not there, so one missing
+    page never stops the whole run.
+    """
+    if not _open_drawer(page):
+        return False
+    if not _click_text(page, label):
+        return False
+    page.wait_for_timeout(1500)
+    _shot(page, name, note)
+    if extra is not None:
+        scroll_px, extra_name, extra_note = extra
+        try:
+            page.mouse.move(200, 500)
+            page.mouse.wheel(0, scroll_px)
+            page.wait_for_timeout(900)
+            _shot(page, extra_name, extra_note)
+        except Exception as error:  # pragma: no cover - the scroll is optional
+            print(f"  ! the scrolled screenshot was skipped: {error}")
+    try:
+        page.get_by_text("Back", exact=True).first.click(timeout=8000)
+        page.wait_for_timeout(1200)
+    except Exception:  # pragma: no cover - the back button is always there
+        pass
+    return True
+
+
 def take_screenshots(port: int) -> None:
     from playwright.sync_api import sync_playwright
 
@@ -336,6 +381,43 @@ def take_screenshots(port: int) -> None:
                     page.wait_for_timeout(1000)
                 except Exception:  # pragma: no cover
                     break
+
+            # --- the pages of the side drawer ------------------------------- #
+            _shoot_drawer_page(
+                page,
+                "紅綠燈說明",
+                "12_light_explanation.png",
+                "紅綠燈說明：三個燈號（顏色＋文字＋圖示）＋五維度權重＋不會告訴你的事",
+            )
+            _shoot_drawer_page(
+                page,
+                "資料涵蓋",
+                "13_phfai.png",
+                "資料涵蓋（PHFAI）：分子／分母／覆蓋率／各維度覆蓋率／五項取得缺口",
+                extra=(
+                    1400,
+                    "13b_phfai_gaps.png",
+                    "資料涵蓋（PHFAI）（捲動）：五項取得缺口與權重聲明",
+                ),
+            )
+            _shoot_drawer_page(
+                page,
+                "最近看過",
+                "14_recently_viewed.png",
+                "最近看過：只存在這支手機的瀏覽紀錄（每列都有燈號）",
+            )
+            _shoot_drawer_page(
+                page,
+                "收藏",
+                "15_favourites.png",
+                "收藏：空狀態（還沒有收藏）",
+            )
+            _shoot_drawer_page(
+                page,
+                "回報錯誤",
+                "16_report_error.png",
+                "回報錯誤：內容只留在裝置與剪貼簿，App 不會自動送出",
+            )
 
             browser.close()
     finally:

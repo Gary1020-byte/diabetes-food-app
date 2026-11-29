@@ -3,6 +3,10 @@
 /// Both lists are stored **on this device only**: the app has no account, no
 /// cloud sync and no server, and nothing is uploaded anywhere.  They survive
 /// a restart of the app; a new phone starts with empty lists.
+///
+/// The look follows the design system: white cards with the 20px radius and
+/// the soft card shadow, the traffic light always as **colour + text + icon**
+/// (the badge of B1) and the chevron in ink.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +14,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/recommendation/recommendation_engine.dart';
 import '../app_scope.dart';
 import '../app_state.dart';
+import '../theme.dart';
+import '../widgets/cta_button.dart';
 import '../widgets/light_badge.dart';
 
 /// The favourites page.
@@ -79,26 +85,63 @@ class _RestaurantList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.fromLTRB(
+        DsSpacing.side,
+        8,
+        DsSpacing.side,
+        DsSpacing.bottom,
+      ),
       itemCount: items.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 8),
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final item = items[index];
-        return Card(
-          child: ListTile(
-            leading: LightBadge(light: item.score.light),
-            title: Text(item.restaurant.nameZh),
-            subtitle: Text(
-              '${item.restaurant.genreZh}・${item.distanceM.round()} m',
-              style: const TextStyle(fontSize: 12),
+        return DsFocusRing(
+          radius: DsRadii.md,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: () {
+                Navigator.of(context).pushNamed(
+                  '/restaurant',
+                  arguments: item.restaurant.restaurantId,
+                );
+              },
+              borderRadius: BorderRadius.circular(DsRadii.md),
+              child: Container(
+                decoration: DsCards.decoration,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                child: Row(
+                  children: <Widget>[
+                    LightBadge(light: item.score.light),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            item.restaurant.nameZh,
+                            style: DsType.bodyBold.copyWith(color: DsColors.fg),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${item.restaurant.genreZh}・${item.distanceM.round()} m',
+                            style: DsType.note.copyWith(color: DsColors.muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right,
+                      size: 18,
+                      color: DsColors.muted,
+                    ),
+                  ],
+                ),
+              ),
             ),
-            trailing: const Icon(Icons.chevron_right, size: 18),
-            onTap: () {
-              Navigator.of(context).pushNamed(
-                '/restaurant',
-                arguments: item.restaurant.restaurantId,
-              );
-            },
           ),
         );
       },
@@ -117,20 +160,40 @@ class _EmptyHint extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            Icon(icon, size: 40, color: Colors.black38),
-            const SizedBox(height: 10),
-            Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 6),
-            Text(
-              hint,
-              style: const TextStyle(fontSize: 12, color: Colors.black54),
-              textAlign: TextAlign.center,
-            ),
-          ],
+        padding: const EdgeInsets.all(DsSpacing.side),
+        child: Container(
+          width: double.infinity,
+          decoration: DsCards.decoration,
+          padding: const EdgeInsets.all(DsSpacing.inset),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              // The one vermilion object of the page: a round icon mark
+              // (contract §7 `.feature`: a 30px vermilion round icon).
+              Container(
+                width: 44,
+                height: 44,
+                decoration: const BoxDecoration(
+                  color: DsColors.accent,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 22, color: DsColors.onWhite),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                title,
+                style: DsType.cardTitle.copyWith(color: DsColors.fg),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                hint,
+                style: DsType.note.copyWith(color: DsColors.muted),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
       ),
     );

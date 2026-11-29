@@ -3,11 +3,17 @@
 /// Every screen that shows a number must also show **where the number comes
 /// from**: the provisional-weights notice, the `weights_version` /
 /// `weights_source` and the estimate disclaimer.
+///
+/// The banner is a warm off-white card of the design system (`--bg`) with a
+/// hairline border, a 20px radius and the brand vermilion as its marker.  The
+/// wording is a factual statement of the app and is **never** restyled into
+/// something else.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/scoring/scoring_config.dart';
+import '../theme.dart';
 
 /// The banner that states that the weights are provisional.
 class WeightsNotice extends StatelessWidget {
@@ -23,58 +29,70 @@ class WeightsNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provisional = config.weights.isProvisional;
-    final color = provisional ? const Color(0xFFB26A00) : const Color(0xFF2E7D32);
+    // The marker of the notice is always the brand vermilion: the contract
+    // has exactly one accent and the text of the banner carries the state
+    // (provisional / from the configuration file).  Small vermilion text on
+    // the warm ground uses `--accent-deep` (4.56:1, AA).
+    const Color marker = DsColors.accent;
+    const Color markerText = DsColors.accentDeep;
     if (compact) {
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: color.withValues(alpha: 0.4)),
+          color: DsColors.bg,
+          borderRadius: BorderRadius.circular(DsRadii.sm),
+          border: Border.all(color: DsColors.border),
         ),
-        child: Text(
-          '權重為暫定值・未校準（待營養師顧問核定）',
-          style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            const Icon(Icons.info_outline, size: 14, color: marker),
+            const SizedBox(width: 6),
+            Text(
+              '權重為暫用值・未校準（待營養師顧問核定）',
+              style: DsType.fineprint.copyWith(color: markerText),
+            ),
+          ],
         ),
       );
     }
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
+        color: DsColors.bg,
+        borderRadius: BorderRadius.circular(DsRadii.md),
+        border: Border.all(color: DsColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Icon(Icons.info_outline, size: 16, color: color),
-              const SizedBox(width: 6),
+              const Icon(Icons.info_outline, size: 18, color: marker),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   provisional
                       ? '評分權重與門檻為暫用值，尚未經營養師顧問核定'
                       : '評分權重與門檻來自設定檔（請一併確認版本與來源）',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: color,
+                  style: DsType.body.copyWith(
+                    color: markerText,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Text(
             'weights_version：${config.version}',
-            style: const TextStyle(fontSize: 11, color: Colors.black87),
+            style: DsType.fineprint.copyWith(color: DsColors.inkSoft),
           ),
           Text(
             'weights_source：${config.source}',
-            style: const TextStyle(fontSize: 11, color: Colors.black87),
+            style: DsType.fineprint.copyWith(color: DsColors.inkSoft),
           ),
         ],
       ),
@@ -95,12 +113,12 @@ class EstimateDisclaimer extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const Icon(Icons.info_outline, size: 14, color: Colors.black45),
+        const Icon(Icons.info_outline, size: 14, color: DsColors.muted),
         const SizedBox(width: 4),
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(fontSize: 11, color: Colors.black54, height: 1.3),
+            style: DsType.fineprint.copyWith(color: DsColors.muted),
           ),
         ),
       ],
