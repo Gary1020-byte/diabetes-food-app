@@ -109,6 +109,96 @@ def _click_button(page, contains: str, index: int = 0) -> bool:
     return True
 
 
+def _click_text(page, contains: str, index: int = 0) -> bool:
+    """Click the *index*-th semantics node whose own text contains *contains*.
+
+    Unlike [_click_button] this also finds the check boxes of the goal page
+    (their role is ``checkbox``, not ``button``).  The semantics tree of the
+    Flutter web app is rebuilt whenever a screen changes, so the node is
+    looked up again and again for a short while.
+    """
+    for attempt in range(6):
+        point = page.evaluate(
+            """([needle, idx]) => {
+                const nodes = Array.from(document.querySelectorAll('flt-semantics'));
+                const matches = nodes.filter(el => {
+                    const own = Array.from(el.childNodes)
+                        .filter(n => n.nodeType === 3)
+                        .map(n => n.textContent.trim())
+                        .join('');
+                    return own.includes(needle);
+                });
+                if (!matches.length) return null;
+                // the smallest node wins (the label of the check box, not its parent)
+                matches.sort((a, b) => {
+                    const ra = a.getBoundingClientRect();
+                    const rb = b.getBoundingClientRect();
+                    return (ra.width * ra.height) - (rb.width * rb.height);
+                });
+                const el = matches[idx];
+                if (!el) return null;
+                const rect = el.getBoundingClientRect();
+                return {x: rect.x + rect.width / 2, y: rect.y + rect.height / 2};
+            }""",
+            [contains, index],
+        )
+        if point:
+            page.mouse.click(point["x"], point["y"])
+            return True
+        page.wait_for_timeout(700)
+    return False
+
+
+def _has_text(page, contains: str) -> bool:
+    """True when a semantics node whose own text contains *contains* exists."""
+    found = page.evaluate(
+        """(needle) => Array.from(document.querySelectorAll('flt-semantics')).some(el => {
+            const own = Array.from(el.childNodes)
+                .filter(n => n.nodeType === 3)
+                .map(n => n.textContent.trim())
+                .join('');
+            return own.includes(needle);
+        })""",
+        contains,
+    )
+    return bool(found)
+
+
+def _click_checkbox(page, index: int) -> bool:
+    """Click the *index*-th check box of the goal page.
+
+    The Flutter web semantics tree exposes the check boxes of the goal page
+    as ``role="checkbox"`` nodes **without** their labels, so they are
+    addressed by their position (the order of the configuration file:
+    less_oil / less_salt / less_sugar / light_taste / lose_weight /
+    lose_fat / high_fiber / steady_glucose).
+    """
+    point = page.evaluate(
+        """(idx) => {
+            const nodes = Array.from(document.querySelectorAll('flt-semantics[role="checkbox"]'));
+            const el = nodes[idx];
+            if (!el) return null;
+            const rect = el.getBoundingClientRect();
+            return {x: rect.x + 24, y: rect.y + rect.height / 2};
+        }""",
+        index,
+    )
+    if not point:
+        return False
+    page.mouse.click(point["x"], point["y"])
+    return True
+
+
+def _open_goals_page(page) -> bool:
+    """Open the 「我的目標」 page through the side drawer."""
+    try:
+        page.get_by_text("側邊欄", exact=True).first.click(timeout=20000)
+        page.wait_for_timeout(1200)
+    except Exception:  # pragma: no cover - the drawer is always there
+        return False
+    return _click_text(page, "我的目標")
+
+
 def take_screenshots(port: int) -> None:
     from playwright.sync_api import sync_playwright
 
@@ -136,7 +226,7 @@ def take_screenshots(port: int) -> None:
 
             # --- 05: the filter drop-down ---------------------------------- #
             try:
-                page.get_by_text("篩選", exact=True).click(timeout=20000)
+                page.get_by_text("篩選", exact=True).first.click(timeout=20000)
                 page.wait_for_timeout(1500)
                 _shot(page, "05_filter_dropdown.png", "篩選下拉：距離／價位／種類／燈號")
                 # The panel is scrollable: capture the traffic-light row as well.
@@ -151,12 +241,58 @@ def take_screenshots(port: int) -> None:
                 print(f"  ! the filter screenshot was skipped: {error}")
 
             # --- 04: the side drawer -------------------------------------- #
-            page.get_by_text("側邊欄", exact=True).click(timeout=20000)
+            page.get_by_text("側邊欄", exact=True).first.click(timeout=20000)
             page.wait_for_timeout(1200)
             _shot(page, "04_side_drawer.png", "側邊欄：功能／我的／說明")
 
+            # --- 07: the goal page ----------------------------------------- #
+            # (the side drawer is still open: click the entry directly)
+            if _click_text(page, "我的目標"):
+                page.wait_for_timeout(1500)
+                _shot(page, "07_my_goals.png", "我的目標：八個目標多選＋一鍵預設＋目前套用的權重")
+                # --- 08: the goal 「少鹽」 is picked ------------------------ #
+                # (the second check box of the goal page: 少油／少鹽／…)
+                if _click_checkbox(page, 1):
+                    page.wait_for_timeout(1800)
+                    _shot(
+                        page,
+                        "08_my_goals_less_salt.png",
+                        "勾選「少鹽」後：權重立即重推導（烹調方式權重上升）並顯示來源",
+                    )
+                # --- 09: the app is restarted (the goal stays) -------------- #
+                page.reload(wait_until="networkidle", timeout=60000)
+                page.wait_for_timeout(6000)
+                _enable_semantics(page)
+                _shot(
+                    page,
+                    "09_map_with_goals.png",
+                    "重開 App 後的地圖首頁：「少鹽」仍在，燈號依個人權重重算",
+                )
+                # --- 11: the goal page after the restart -------------------- #
+                if _open_goals_page(page):
+                    page.wait_for_timeout(1200)
+                    _shot(
+                        page,
+                        "11_my_goals_after_restart.png",
+                        "重開 App 後：「少鹽」仍在（資料只存在這支手機）",
+                    )
+                    try:
+                        page.get_by_text("Back", exact=True).first.click(timeout=8000)
+                        page.wait_for_timeout(1200)
+                        # open the drawer again: the next step starts from it
+                        page.get_by_text("側邊欄", exact=True).first.click(timeout=20000)
+                        page.wait_for_timeout(1200)
+                    except Exception:  # pragma: no cover
+                        pass
+            else:  # pragma: no cover - defensive
+                print("  ! the goal page screenshots were skipped")
+
             # --- 02: the restaurant list ----------------------------------- #
-            page.get_by_text("餐廳列表", exact=True).click(timeout=20000)
+            # (the side drawer carries the entry: open it when it is closed)
+            if not _has_text(page, "餐廳列表"):
+                page.get_by_text("側邊欄", exact=True).first.click(timeout=20000)
+                page.wait_for_timeout(1200)
+            page.get_by_text("餐廳列表", exact=True).first.click(timeout=20000)
             page.wait_for_timeout(1500)
             _shot(page, "02_restaurant_list.png", "餐廳列表：排序切換＋每列燈號與最推薦菜色")
 
@@ -165,9 +301,21 @@ def take_screenshots(port: int) -> None:
             if rows:
                 _click_button(page, rows[0].split("\n")[0])
             else:  # pragma: no cover - defensive
-                page.get_by_text("Back", exact=True).click(timeout=20000)
+                page.get_by_text("Back", exact=True).first.click(timeout=20000)
             page.wait_for_timeout(1500)
             _shot(page, "03_restaurant_detail.png", "餐廳詳情：整體燈號＋菜色列表（依分數排序）")
+
+            # --- 10: the detail with the personal weights ------------------- #
+            try:
+                page.mouse.wheel(0, 900)
+                page.wait_for_timeout(900)
+                _shot(
+                    page,
+                    "10_detail_with_goals.png",
+                    "餐廳詳情（勾選「少鹽」後）：標註燈號依你的目標推導的權重計算",
+                )
+            except Exception as error:  # pragma: no cover
+                print(f"  ! the personalised detail screenshot was skipped: {error}")
 
             # --- 06 (bonus): the dish detail -------------------------------- #
             try:
@@ -184,7 +332,7 @@ def take_screenshots(port: int) -> None:
             # --- back to the map (the filter screen is done) ---------------- #
             for _ in range(3):
                 try:
-                    page.get_by_text("Back", exact=True).click(timeout=8000)
+                    page.get_by_text("Back", exact=True).first.click(timeout=8000)
                     page.wait_for_timeout(1000)
                 except Exception:  # pragma: no cover
                     break
