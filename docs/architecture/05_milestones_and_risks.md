@@ -1,9 +1,10 @@
 # 05 — 里程碑與風險
 
 > 目標日：**11/30 初審送件**、**2027/02/06 決賽簡報繳交**、**2027/02/13 現場 demo**。
-> 基準日：2026-11-29（本文件撰寫日；repo 最後 commit `0eeaced`，2026-11-28）。
-> 事實基準：`flutter` 與 `dart` 指令**不存在於本機**（已驗證）；`python3` 3.14.4 可用、
-> `uv` 可用、`pytest` **未安裝**（可用 `uv run --with pytest pytest -q` 免安裝執行）。
+> 基準日：2026-11-29（本文件撰寫日；repo 最後 commit `5d73981`，2026-11-29）。
+> 事實基準：`flutter` 3.50.1 與 `dart` 3.14.0 **可用**；`python3` 3.14.4 可用；
+> `pytest` **可用**（`python3 -m pytest -q` → 47 passed）；
+> Android SDK **已安裝**（platform-tools 37.0.3／platforms;android-36／build-tools;36.0.0）。
 
 ---
 
@@ -63,17 +64,17 @@
 |---|---|---|---|---|
 | M0.1 | 架構文件定稿 | `docs/architecture/00–06`（本批） | 架構 | ✅ 本次交付 |
 | M0.2 | 資料管線可重跑 | `scripts/*.py` + `data/processed/*.csv` + 契約測試通過 | 資料 | ✅ commit `af1282f` |
-| M0.3 | 研究層最小可執行（替代交付核心） | `research/phfai.py` + `research/baselines.py` + `research/metrics.py` + `research/patient_fixtures.py`；`python -m research.report` 產出 `reports/phfai.json`、`reports/baselines.json`、`reports/summary.md` | 研究 | ⬜ 待做（**11/29 必須有**） |
-| M0.4 | 合成患者 fixtures | 20–30 組，欄位見 `01` §3.2；全部 `is_synthetic=1` | 研究 | ⬜ 待做 |
-| M0.5 | 畫面稿 | `ui design.md` 既有 5 畫面已備；需補「實際資料填入」的靜態稿（列表／詳情／篩選／地圖節點含燈號） | 設計 | ⬜ 待做 |
-| M0.6 | 截圖／錄影 | 畫面稿截圖 + 研究層終端輸出錄影（`asciinema` 或螢幕錄影） | 設計 | ⬜ 待做 |
-| M0.7 | 送件 | 初審文件（企劃書為主體）+ 替代交付包（`deliverable/`） | PM | ⬜ |
+| M0.3 | 研究層最小可執行（替代交付核心） | `src/nutriaccess/`（評分／PHFAI／排序；11 檔）＋ `scripts/run_evaluation.py` → `reports/sample_results.md`（200 組案例） | 研究 | ✅ 已完成（引擎與研究層已驗收；47 項測試通過） |
+| M0.4 | 合成患者 fixtures | 25 組合成病歷（`scripts/build_patients.py` → `data/processed/simulated_patients.csv`；欄位見 `01` §3.2；全部 `is_synthetic=1`；固定表格、每次重建 sha256 相同） | 研究 | ✅ 已完成 |
+| M0.5 | 畫面稿 | Flutter App 五畫面＋菜色詳情已交卷（`app/` 79 檔）；Web 示範線已完成（`web/` 31 檔） | 設計 | ✅ 已完成 |
+| M0.6 | 截圖／錄影 | 截圖已產：App 手機截圖 390×844 共 7 張（`app/screenshots/`）、Web 示範 5 張（`web/screenshots/`）；終端執行錄影待排 | 設計 | 🟡 部分完成（截圖已產，錄影未錄） |
+| M0.7 | 送件 | 初審文件（企劃書為主體）+ 替代交付包（`deliverable/`） | PM | ⏳ 進行中（11/30 23:59 截止） |
 
 ### 2.2 初審 → 決賽（2026-12-01 → 2027-02-13）
 
 | # | 里程碑 | 交付物 | 依賴 | 目標日 |
 |---|---|---|---|---|
-| M1 | **安裝 Flutter SDK**（Linux） | `flutter --version` 可用；`flutter doctor` 綠 | 需要磁碟 ≥ 10 GB + 網路（首次下載 SDK／engine artifacts） | 2026-12-05 |
+| M1 | **安裝 Flutter SDK**（Linux） | `flutter --version` 可用；`flutter doctor` 綠；**✅ 已完成**（Flutter 3.50.1／Dart 3.14.0 可用；Android SDK 亦已安裝） | 需要磁碟 ≥ 10 GB + 網路（首次下載 SDK／engine artifacts） | 2026-12-05 |
 | M2 | App skeleton | `app/pubspec.yaml`、`windows/`（桌面優先）、Drift schema 落地；**Android 端已可產 debug APK**（未上架未發布）；release 簽章與上架待補（見 R1） | M1 | 2026-12-12 |
 | M3 | 資料包產出 | `scripts/build_app_bundle.py` → `app/assets/data/*` + manifest | 資料管線 + `04` §2 | 2026-12-15 |
 | M4 | Drift seed 匯入 | 首次啟動匯入 176/93/≈400 列，< 3 s；`AppMeta` 版本正確 | M2 + M3 | 2026-12-18 |
@@ -109,15 +110,15 @@
 | **緩解** | ① 行動端目前僅有本機建置的 debug APK，**初審不主張已發布或可下載**；② 決賽前的可執行路徑優先做 **Windows 桌面**（省掉 Android SDK／emulator／簽章的變數）；③ 初審若需示範，以 Web 示範版（FastAPI＋Leaflet）＋Flutter debug APK 當場展示，**不對外提供下載**；④ release keystore 已列為待補項（見本節事實段），補齊後即可產 release 簽章包 |
 | **禁止** | 文件不得寫「已上架」「已發布」「已有 release 簽章」「可下載 App」；對外一律說「已產出 debug APK，未上架未發布；正式發布為決賽階段規劃」 |
 
-### R2（Critical）初審無法產出可執行 App
+### R2（High）App 已可執行，但僅限本機建置、未簽章未發布
 
 | 項目 | 內容 |
 |---|---|
-| **事實** | 初審截止 11/30 23:59，距 11/29 僅 1–2 天；App 零程式碼、SDK 未裝 |
-| **替代交付（明確方案）** | **可執行 Python 研究層 + 資料 + 畫面稿 + 截圖／錄影**，具體四件：<br>① **可執行研究層**：`python -m research.report` 一鍵產出 PHFAI、五項取得缺口、Baseline A vs Proposed 指標、敏感度分析（JSON + Markdown + 圖）。命令可現場執行、輸出可重現 = 「可執行」<br>② **資料**：`data/processed/*.csv`（可由 `scripts/*.py` 重建）＋ 授權與來源說明（`docs/data_provenance.md`）<br>③ **畫面稿**：五個畫面（地圖首頁／餐廳列表／餐廳詳情／側邊欄／篩選下拉）的實際資料版靜態稿<br>④ **截圖／錄影**：畫面稿截圖 + 研究層終端執行錄影 |
-| **敘事定位** | 明說「初審為 TRL 3 概念驗證：以可重現的研究層與資料管線驗證核心方法與限制；App 為決賽階段交付」——**不要**假裝 App 已存在 |
-| **緩解** | ① 研究層優先（M0.3/M0.4 在 11/29 完成）；② `research/` 程式碼不依賴 Flutter，可在沒有 SDK 的機器上跑；③ 錄影可在任何機器錄製 |
-| **禁止** | 不得宣稱「App 已完成」；不得用生成式圖假冒 App 截圖（須明確標「畫面稿／設計稿」） |
+| **事實** | 初審前已交卷 Flutter V1 離線 App（`app/` 79 檔、Android debug APK 162,828,966 bytes、7 張手機截圖）與 Web 示範線（FastAPI＋Leaflet，port 8010，四頁實測全通）；研究層 `src/nutriaccess/` 可執行（47 項測試通過、200 組案例評估）。**但**：僅 debug、無 release keystore（未提供）、未上架未發布、Windows 桌面未建置、離線資料包需 `scripts/export_app_data.py` → `scripts/build_flutter_assets.py` 產生（不入版控） |
+| **替代交付（明確方案）** | **可執行研究層 ＋ 離線 Flutter App（debug APK，當場展示不提供下載）＋ Web 示範線 ＋ 資料與截圖**，具體四件：<br>① **可執行研究層**：`python3 -m pytest -q`（47 passed）＋ `python3 scripts/run_evaluation.py --cases 200 --out reports/`，產出 `reports/sample_results.md` 與 `reports/evaluation.json`；命令可現場執行、輸出可重現 = 「可執行」<br>② **離線 Flutter App**：Android debug APK（僅本機建置、未上架未發布）＋ `app/` 五畫面與菜色詳情（`flutter analyze` 無問題、`flutter test` 13 passed）；**當場展示、不提供下載**<br>③ **Web 示範線**：`.venv/bin/python -m uvicorn web.app:app --port 8010`（venv 安裝見 `web/README.md`），四頁（地圖首頁／餐廳列表／餐廳詳情／PHFAI）實測全通，`web/tools/smoke_check.py` 契約檢核通過<br>④ **資料與截圖**：`scripts/fetch_sources.py` → `scripts/build_processed.py` 可重建 `data/processed/*.csv`（176 餐廳／93 菜色模板／25 組合成病歷）＋ 授權與來源說明（`docs/data_provenance.md`）＋ App 截圖 7 張（`app/screenshots/`）與 Web 截圖 5 張（`web/screenshots/`） |
+| **敘事定位** | 明說「初審為 TRL 3 概念驗證：**研究層與 App 皆已可執行並實測通過**；對外不主張已發布或可下載，正式發布列為決賽階段規劃」 |
+| **緩解** | ① 行動端僅有本機建置的 debug APK，**初審不主張已發布或可下載**；② 現場示範用 Web 示範線＋debug APK，**不對外提供下載**；③ release keystore 與 CI 列為待補（見 R1） |
+| **禁止** | 不得宣稱「App 已完成並可下載」；不得用生成式圖假冒實機截圖（截圖為實際 App 產物）；不得宣稱已簽章或已上架 |
 
 ### R3（High）上游完全沒有菜單與照片 → 餐點只是型別推論
 
@@ -254,27 +255,24 @@
 ```
 deliverable/
 ├── README.md                       一頁說明：這是什麼、怎麼跑、限制是什麼
-├── screenshots/
-│   ├── 01_map_home.png             畫面稿（實際資料版）
-│   ├── 02_restaurant_list.png
-│   ├── 03_restaurant_detail.png
-│   ├── 04_side_drawer.png
-│   └── 05_filter_dropdown.png
-├── recordings/
-│   ├── research_layer_demo.mp4     研究層終端執行錄影
-│   └── walkthrough.mp4             畫面稿走查錄影
-├── reports/
-│   ├── phfai.json / phfai.csv
-│   ├── baselines.json              Baseline A vs Proposed
-│   ├── metrics.json
-│   └── summary.md                  摘要表（給評審快速看）
-└── data/
-    ├── README.md                   來源、授權、欄位字典
-    └── data_provenance.md
+├── docs/                           企劃書與架構契約
+│   ├── NutriAccessAI_企劃書_合併版.md
+│   ├── architecture/00–06          架構契約七份文件
+│   └── data_provenance.md          來源、授權、欄位字典
+├── app/
+│   ├── screenshots/                App 手機截圖 390×844 共 7 張（實際 App 產物）
+│   └── README-app.md               `app/` 的執行說明與命令
+├── web/
+│   ├── screenshots/                Web 示範截圖 5 張
+│   └── README-web.md               `web/` 的執行說明與命令
+└── reports/
+    ├── evaluation.json             200 組案例評估結果（機器可讀）
+    ├── sample_results.md           200 組案例摘要表（給評審快速看）
+    └── dart_engine_parity.md       Python vs Dart 引擎一致性（differences: 0）
 ```
 
 **`deliverable/README.md` 必須開頭就寫清楚三件事**：
-① 這是**研究層與資料的可執行概念驗證**，App 尚未完成；
+① **App 已交卷**（V1 離線，Android debug APK 僅本機建置、未上架未發布），**對外不提供下載**；
 ② 資料限制（餐點為型別推論、無 GI、無金額、無營業時間）；
 ③ 復現方式（3 條命令）。
 
@@ -284,21 +282,28 @@ deliverable/
 
 ```bash
 # 1) 資料管線可重跑（需網路）
-python scripts/fetch_sources.py
-python scripts/build_processed.py
-uv run --with pytest pytest -q            # 契約測試；缺資料時自動 skip，不會自己下載
+python3 scripts/fetch_sources.py
+python3 scripts/build_processed.py          # 一鍵重建 restaurants／nutrition_reference／meals／simulated_patients
 
-# 2) 研究層可執行（替代交付核心）
-python -m research.report                 # 產出 reports/*.json + summary.md
+# 2) 研究層測試（離線、無網路）
+python3 -m pytest -q                        # 47 passed
 
-# 3) App（需先有 Flutter SDK）
-cd app && flutter doctor && flutter run -d windows   # 或 -d <android-device>
+# 3) 評估（200 組案例）
+python3 scripts/run_evaluation.py --cases 200 --out reports/
 
-# 4) 一致性檢查（研究層 vs App 應對同一份 CSV 給出相同燈號）
-uv run --with pytest pytest -q tests/test_scoring_parity.py
+# 4) App 端（需 Flutter／Android SDK）
+cd app && flutter analyze && flutter test    # 無問題；13 passed
 
-# 5) 設定檔檢查（權重／門檻未核定時應為 null，且 App 不顯示燈號）
-python -m research.config_check --config config/scoring_weights.yaml
+# 5) 產生 App 離線資料包（不入版控）
+python3 scripts/export_app_data.py && python3 scripts/build_flutter_assets.py
+
+# 6) 引擎一致性（Python vs Dart）
+python3 app/tool/verify_against_engine.py    # differences: 0
+
+# 7) Web 示範線（見 web/README.md；FastAPI／uvicorn 需先裝進 venv）
+python3 -m venv .venv
+.venv/bin/pip install -r web/requirements.txt
+.venv/bin/python -m uvicorn web.app:app --port 8010
 ```
 
 ---
@@ -352,7 +357,7 @@ python -m research.config_check --config config/scoring_weights.yaml
 
 | ❌ 不可說 | ✅ 改說 |
 |---|---|
-| 「已上架／已發布／已有 release 簽章／可下載 App」 | 「App 的可執行性屬決賽階段規劃」 |
+| 「已上架／已發布／已有 release 簽章／可下載 App」 | 「已產出 Android debug APK（僅本機建置、未上架未發布）；正式發布為決賽階段規劃」 |
 | 「權重由營養師核定」 | 「權重是暫用值，未經臨床或專業人員核定」 |
 | 「我們招募了患者／已通過倫理審查」 | 「只跑模擬病歷，沒有 IRB 管道」 |
 | 「這個分數是 AI 算出來的」 | 「五維度加權，權重與門檻是暫用值；GI 資料不足」 |
