@@ -29,7 +29,8 @@ NutriAccess AI V1 是三層結構，彼此以「檔案」而非「網路」連�
 │   Drift(SQLite) ← 首次啟動匯入 seed                                   │
 │   ├ 餐食資料域（唯讀）：Restaurants / DishTemplates / MealIngredients /  │
 │   │                      NutritionReference                            │
-│   ├ 個人資料域（本機可寫）：UserConditions / Favorites /               │
+│   ├ 個人資料域（本機可寫）：UserConditions / UserGoals /               │
+│   │                        PersonalWeightProfile / Favorites /          │
 │   │                        RecentlyViewed / RecommendationLogs /      │
 │   │                        Feedback                                    │
 │   └ 計算層（純函式，可單元測試）：MealScorer / LightLevel /            │
@@ -154,6 +155,36 @@ app/lib/
 拍照辨識、完整病歷輸入、其他五種病（腎臟病／高血壓／高血脂／痛風／心血管）個人化、
 帳號、雲端同步、血糖紀錄、後端伺服器、iOS、Web。
 
+### 3.5 使用者目標層資料流（個人化權重）
+
+> 目標→權重的**唯一**定義是 `config/goal_profiles.yaml`（App 端資產逐字相同）；
+> canonical 權重檔 `config/scoring_weights.yaml` **仍是唯一的可調常數來源**。
+> 介面簽名見 `02_app_contracts.md` §13，資料模型見 `01_data_model.md` §6，行為規則見 `03` §10。
+
+```
+App「我的目標」頁（勾選：少油／少鹽／少糖／清淡／想減肥／想減體脂／高纖維／想穩定血糖）
+        │  唯讀設定檔 config/goal_profiles.yaml（App 端資產由 build_flutter_assets.py 逐字複製）
+        ▼
+compose(base＝canonical 權重, goals, profiles) → 個人權重（正規化，總和 1.0）
+        │  寫本機（LocalStore）：UserGoals ＋ PersonalWeightProfile（含 source／版本／時間）
+        ▼
+燈號（五維度加權，餵入個人權重；GI 仍恆缺 → 重新正規化、標 degraded）
+排序（S(u,m)：排序權重沿用 canonical sorting.w；F 併入目標偏好分數）
+PHFAI（A(u,x)：通過硬限制且個人化分數 ≥ 該生活圈分數中位數）
+        │
+        ▼
+全程離線：不需帳號、不上傳、不同步、不連後端；資料只存在使用者自己的手機
+```
+
+| # | 規則 |
+|---|---|
+| G-1 | 目標→權重的映射**只有一份**：`config/goal_profiles.yaml`；App 端資產由 `scripts/build_flutter_assets.py` 逐字複製（不手貼） |
+| G-2 | canonical 權重檔 `config/scoring_weights.yaml` **仍是唯一的可調常數來源**；目標檔只放「目標→權重增量」與排序偏好，不含門檻／換算／PHFAI 參數 |
+| G-3 | 勾選變動 → **立即**重算燈號、排序與 PHFAI（沿用既有 `FilterState` 即時重算機制） |
+| G-4 | 個人權重與勾選**只存在本機**：不上傳、不同步、不連後端（與 D1／D2 一致） |
+| G-5 | 目標層**不引入** g／mg 門檻；研究層的臨床門檻不進 App 介面 |
+| G-6 | 目標→權重的對應是**暫用值・尚未經營養師顧問核定**；未勾任何目標時燈號與排序逐項等於 canonical 結果 |
+
 ---
 
 ## 4. L3 研究／評估層（Python，競賽證據，非使用者路徑）
@@ -205,11 +236,11 @@ app/lib/
 
 | | 餐食資料域（Food Domain） | 個人資料域（Personal Domain） |
 |---|---|---|
-| 內容 | Restaurants、DishTemplates、MealIngredients、NutritionReference | UserConditions、Favorites、RecentlyViewed、RecommendationLogs、Feedback |
+| 內容 | Restaurants、DishTemplates、MealIngredients、NutritionReference | UserConditions、UserGoals、PersonalWeightProfile、Favorites、RecentlyViewed、RecommendationLogs、Feedback |
 | 來源 | L1 資料建置層（公開授權資料） | 使用者在本機的動作與設定 |
 | 寫入者 | 只有 L1（App 唯讀） | 只有 App（使用者裝置本機） |
 | 離開裝置 | 否（V1 無上傳） | 否（V1 無帳號、無同步） |
-| 個資 | 無 | V1 僅「糖尿病」開關與收藏／瀏覽紀錄，**不含真實病歷** |
+| 個資 | 無 | V1 僅「糖尿病」開關、**勾選的目標與推導出的個人權重**、收藏／瀏覽紀錄，**不含真實病歷** |
 
 **分離的四條實作規則**
 

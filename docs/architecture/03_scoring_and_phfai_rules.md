@@ -666,7 +666,10 @@ compose(base, goals, profiles):
 - `preference.kind` ∈ {`oil_g`, `sodium_mg`, `kcal`, `fat_density`} 的偏好分數**只**進入排序的 `F`（§10.4）。
 - **鈉、熱量、脂肪密度都不在燈號五維度內**（五維度＝碳水／糖／纖維／GI／烹調方式，§1.1），
   因此**不得**用它們改變燈號分數或燈號階級。
-- 理由：避免「熱量低」把燈號也拉低（熱量不在五維度裡），也避免使用者看到「燈號變差」的假象。
+- **原因（一句話）**：鈉、熱量、脂肪這三個數值**不在五維度**（碳水／糖／纖維／GI／烹調方式）內，
+  若拿來改燈號，就會讓 App 的燈號與**研究層的五維度定義不一致**（燈號的可比性與 Python／Dart parity 都會失效），
+  因此這三個目標偏好**只影響排序**。
+- 避免「熱量低」把燈號也拉低（熱量不在五維度裡），也避免使用者看到「燈號變差」的假象。
 - `weight_delta` 為空的目標（`lose_weight`／`lose_fat`）**只**透過 `preference` 影響排序；
   `weight_delta` 非空的目標則**兩者皆有**（權重影響燈號、`preference` 影響排序微調）。
 
@@ -694,4 +697,4 @@ compose(base, goals, profiles):
 | 5 | **`01_data_model.md` 的資料模型表**要不要補 `UserGoals`／`PersonalWeightProfile`／`LocalStore` | 架構線未經指示不動 `01`；但 01 是資料模型契約，App 線新增持久化實體後可能需要連動 | **PM 決定** |
 | 6 | **`00_system_architecture.md` 的分層圖**要不要畫出「使用者目標層 → 個人權重」的資料流 | 架構線未經指示不動 `00` | **PM 決定** |
 | 7 | **研究層 `A(u,x)`**（§6.1）與目標層 `A(u,x)`（§10.5）定義不同，須在 `06` 決策日誌或研究報告說明兩者關係 | 避免被誤讀為「研究層指標被改掉」 | **PM 決定**（`06` 本線未經指示不動） |
-| 8 | **規格檔 `docs/specs/goal-based-personalization-spec.md` 目前只存在於 PM 的工作目錄、未入版控** | 02／03 引用的權威來源若未 commit，文件引用會懸空 | **PM 決定**（是否 commit 該規格檔） |
+| 8 | **規格檔 `docs/specs/goal-based-personalization-spec.md` 已入版控**（原只存在於 PM 的工作目錄） | 02／03 引用該權威來源，檔案必須可追溯、引用不得懸空 | **已完成**（本線：commit `docs(spec): track the goal-based personalization spec`） |

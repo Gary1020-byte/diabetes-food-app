@@ -973,7 +973,8 @@ class VisionNutritionSource implements NutritionSource {
 ## 13. 使用者目標層（個人化權重）— 類別與簽名
 
 > **權威契約**：本節的**類別名、欄位名、方法名逐字**取自
-> `docs/specs/goal-based-personalization-spec.md` §13.2（設定檔與文件兩條 worker 線共用）。
+> `docs/specs/goal-based-personalization-spec.md` §13.2（設定檔與文件兩條 worker 線共用；
+> 該規格檔已入版控）。
 > **不得自創同義詞**（不得另立 `UserPreference`／`GoalSetting` 之類的替代命名）。
 >
 > 本節只定義**介面**；`app/lib` 的實作由 App 線負責，架構線不動程式碼。

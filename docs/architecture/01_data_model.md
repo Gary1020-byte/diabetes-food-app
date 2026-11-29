@@ -129,7 +129,8 @@ A(v) = { carbs(碳水), sugar(糖), fiber(纖維), cooking(烹調方式) }
    └────────────────────────────────────────────────┘
 
    個人資料域（本機可寫，與上圖無外鍵）
-   UserConditions · Favorites · RecentlyViewed · RecommendationLogs · Feedback
+   UserConditions · UserGoals · PersonalWeightProfile · Favorites · RecentlyViewed ·
+   RecommendationLogs · Feedback
 ```
 
 ---
@@ -526,3 +527,62 @@ CREATE INDEX idx_recent_restaurant  ON recently_viewed (restaurant_id, viewed_at
 - 176 間餐廳 + 93 筆餐點 → 全表掃描即可，**不需要** PostGIS / R-tree。
   距離查詢在記憶體中一次算完（`GeoIndex`，見 `02_app_contracts.md` §5）。
 - 資料包匯入用 `batch.insertAll`（單一 transaction），首次啟動應 < 1 秒。
+
+---
+
+## 6. 個人化層的本機資料（`UserGoals`／`PersonalWeightProfile`／`LocalStore`）
+
+> **權威簽名**在 `02_app_contracts.md` §13（`GoalProfiles`／`GoalProfile`／`GoalPreference`／
+> `UserGoals`／`PersonalWeightProfile`／`LocalStore`／`PrefsLocalStore`）；
+> 本節只補**資料模型層的欄位與型別**。評分、排序與 PHFAI 的行為規則在 `03` §10。
+> 目標→權重的映射設定檔：`config/goal_profiles.yaml`（App 端資產 `assets/config/goal_profiles.yaml` 逐字相同）。
+> 規格來源：`docs/specs/goal-based-personalization-spec.md` §8／§13（已入版控）。
+
+### 6.1 `UserGoals` — 使用者勾選的目標（個人資料域）
+
+| 欄位 | 型別 | 可空 | 單位 | 說明 |
+|---|---|---|---|---|
+| `goalIds` | `Set<String>`（Dart）／TEXT(JSON array) | 否 | — | 已勾選的目標 id 集合；id 取自 `config/goal_profiles.yaml` 的 `goals` key：`less_oil`／`less_salt`／`less_sugar`／`light_taste`／`lose_weight`／`lose_fat`／`high_fiber`／`steady_glucose` |
+| `updatedAt` | TEXT | 是 | — | ISO8601；最後一次勾選變動時間（顯示用） |
+
+- **空集合 ＝ 未個人化**：燈號與排序逐項等於 canonical 權重（`03` §10.3、§10.8 GX-8）。
+- **不含**任何 g／mg 欄位：目標層不得引入臨床門檻（`03` §10.8 GX-1）；研究層的 g／mg 門檻不進 App。
+- 不含使用者身分、位置或任何可回傳到伺服器的識別碼（V1 無帳號、無上傳）。
+
+### 6.2 `PersonalWeightProfile` — 推導出的個人權重（個人資料域）
+
+| 欄位 | 型別 | 可空 | 單位 | 說明 |
+|---|---|---|---|---|
+| `weights` | 物件（`Map<Dimension, double>`）／JSON | 否 | 比例 | 合成後、正規化（總和 1.0）的五維度權重；`gi` 為 null 時不計入總和（`03` §10.2 GC-1） |
+| `goalIds` | `Set<String>`／TEXT(JSON array) | 否 | — | 推導時使用的目標集合（與 `UserGoals` 同步） |
+| `source` | TEXT | 否 | — | 權重來源標記：`provisional-base`（未選目標）／`personalized-derived`（勾選後推導）／`clinical-research`（研究層，**不在 App**）；顯示字樣見 `03` §10.6 |
+| `derivedAt` | TEXT | 否 | — | ISO8601；推導時間 |
+| `baseWeightsVersion` | TEXT | 否 | — | `config/scoring_weights.yaml` 的 `version` |
+| `goalProfilesVersion` | TEXT | 否 | — | `config/goal_profiles.yaml` 的 `version`（`goal-profiles-v1`） |
+
+- `weights` 是**衍生值**：可由 `config/scoring_weights.yaml` ＋ `config/goal_profiles.yaml` ＋ `goalIds` 重算；
+  儲存它只是為了開機即用與可回溯（`03` §10.2 GC-4：任一版本變動必須重新推導並在畫面提示）。
+- **權重與門檻的性質標記一律是暫用值**：「暫用值・尚未經營養師顧問核定」。
+
+### 6.3 `LocalStore` — 本機儲存抽象（V1 最小版）
+
+| 操作 | 型別 | 說明 |
+|---|---|---|
+| `readGoals()`／`writeGoals(UserGoals)` | `Future` | 讀寫勾選集合 |
+| `readPersonalWeights()`／`writePersonalWeights(PersonalWeightProfile)` | `Future` | 讀寫推導出的個人權重 |
+| `readFavourites()`／`writeFavourites(Set<String>)` | `Future` | 收藏（餐廳／餐點 id） |
+| `readRecentlyViewed()`／`writeRecentlyViewed(List<String>)` | `Future` | 最近看過（id 列表） |
+| `clearAll()` | `Future<void>` | **只刪本機**（沒有伺服器可清）；「清除我的資料」按鈕的唯一入口 |
+
+**V1 實體儲存（暫代）**：MVP 文件指定 **Drift（SQLite）**；V1 最小版以 **`shared_preferences`** 暫代，
+key 命名：`nutriaccess.goals`、`nutriaccess.personal_weights`、`nutriaccess.favourites`、`nutriaccess.recently_viewed`
+（`app/README.md` 必須寫明這是暫代）。資料格式已設計成**可直接換成 Drift 而不動 UI**。
+
+**硬規則**
+
+| # | 規則 |
+|---|---|
+| **PG-1** | 個人資料域**只寫本機**：不上傳、不同步、不連後端（D1／D2）；「你的資料只存在這支手機」 |
+| **PG-2** | 缺檔 → 空目標集合（＝ canonical 權重）；寫入即時；**不得**因缺檔而報錯，也不得以預設權重代替 |
+| **PG-3** | 目標層**不得**引入 g／mg 門檻欄位；App 介面不出現 g／mg 輸入 |
+| **PG-4** | 過敏仍是唯一硬排除；目標與權重都不得抵銷硬限制（`03` §10.8 GX-3） |
