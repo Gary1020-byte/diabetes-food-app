@@ -16,19 +16,20 @@
 | 資料管線 | ✅ 有（另一條線交付） | commit `af1282f`：`fetch_sources.py`、`build_processed.py`、3 支 CSV、`docs/data_provenance.md`、契約測試 |
 | 餐廳種子資料 | ✅ 有 | `data/ntufood-restaurants.json`（176 筆，已取得作者同意） |
 | **Flutter / Dart SDK** | ✅ 可用（Flutter 3.50.1 / Dart 3.14.0） | PM 回報 |
-| **Android SDK** | ❌ **未安裝 → 產不出 APK** | PM 回報；**文件不得寫「已有 APK」「可下載 App」** |
-| **App 程式碼** | ❌ 無 | `app/` 只有 `.gitkeep`；無 `pubspec.yaml` |
-| **研究層程式碼** | ❌ 無 | 無 `research/`、無 `tests/`（本 repo 分支上） |
-| **pytest** | ⚠️ 未安裝 | 可用 `uv run --with pytest` |
-| 可跑起來的東西 | ❌ 目前為零 | — |
+| **Android SDK** | ✅ 已安裝（platform-tools 37.0.3／android-36／build-tools 36.0.0） | PM 回報；**文件不得寫「已上架」「已發布」「已有 release 簽章」「可下載 App」**；只可寫「已產出 debug APK（未上架未發布）」 |
+| **App 程式碼** | ✅ 有（`app/` 79 檔：Flutter V1 離線 App） | 五畫面＋菜色詳情、Dart 版評分引擎、離線資料包管線、7 張手機截圖 |
+| **研究層程式碼** | ✅ 有（`src/nutriaccess/` 11 檔 ＋ `tests/` 2 檔） | 離線評分引擎、排序、PHFAI、資料管線；`pytest -q` 47 passed |
+| **pytest** | ✅ 可用 | `python3 -m pytest -q` → 47 passed |
+| 可跑起來的東西 | ✅ 有 | Web 示範版（FastAPI＋Leaflet，port 8010）、Flutter debug APK；Dart／Python 評分差異 0 筆 |
 
-**結論：距 11/30 剩約 1–2 天，App 與研究層皆為零 → 初審必然需要替代交付方案（見 §4）。**
+**結論：研究層與 Flutter App（V1 離線）皆已可執行並實測通過；仍待補者為 release 簽章、對外發布與專家適切性評估（見 §4、§5）。**
 
 > **App 可執行性的定位（不可含糊）**
-> Flutter / Dart SDK 可用，但 **Android SDK 未安裝 → 出不了 APK**；
-> App 的可執行性（尤其行動端）一律寫作「**決賽階段規劃**」。
-> 文件不得出現「已可安裝」「已有 APK」「可下載 App」等字樣。
-> 桌面（Windows）與 Web 示範同樣是**決賽階段規劃**的事項。
+> Flutter / Dart SDK 與 Android SDK 均已就緒，**已產出 Android debug APK**
+> （僅本機建置、**無 release 簽章、未上架未發布**）。
+> 文件不得出現「已上架」「已發布」「已有 release 簽章」「可下載 App」等字樣；
+> 可寫「已產出 debug APK（未上架未發布）」。
+> 桌面（Windows）版**尚未建置**，release 簽章與對外發布列為**決賽階段規劃**。
 
 > **研究倫理的定位（不可含糊）**
 > 本專案**沒有 IRB／倫理審查管道**，只跑**模擬病歷**（合成情境）。
@@ -73,7 +74,7 @@
 | # | 里程碑 | 交付物 | 依賴 | 目標日 |
 |---|---|---|---|---|
 | M1 | **安裝 Flutter SDK**（Linux） | `flutter --version` 可用；`flutter doctor` 綠 | 需要磁碟 ≥ 10 GB + 網路（首次下載 SDK／engine artifacts） | 2026-12-05 |
-| M2 | App skeleton | `app/pubspec.yaml`、`windows/`（桌面優先）、Drift schema 落地；**Android 端延後**（需先裝 Android SDK，見 R1） | M1 | 2026-12-12 |
+| M2 | App skeleton | `app/pubspec.yaml`、`windows/`（桌面優先）、Drift schema 落地；**Android 端已可產 debug APK**（未上架未發布）；release 簽章與上架待補（見 R1） | M1 | 2026-12-12 |
 | M3 | 資料包產出 | `scripts/build_app_bundle.py` → `app/assets/data/*` + manifest | 資料管線 + `04` §2 | 2026-12-15 |
 | M4 | Drift seed 匯入 | 首次啟動匯入 176/93/≈400 列，< 3 s；`AppMeta` 版本正確 | M2 + M3 | 2026-12-18 |
 | M5 | 五維度評分 + 燈號 | `MealScorer` / `LightLevel` / `RestaurantScorer`，含 GI 降級與「資料不足」路徑 | M4 + `02`/`03` | 2026-12-26 |
@@ -98,15 +99,15 @@
 
 > 欄位：風險／影響／機率／緩解／負責線。**R1、R2、R6、R8 為高優先。**
 
-### R1（Critical）Android SDK 未安裝 → 產不出 APK；App 整體屬「決賽階段規劃」
+### R1（High）release 簽章與對外發布未完成；目前僅有本機建置的 debug APK
 
 | 項目 | 內容 |
 |---|---|
-| **事實** | Flutter 3.50.1／Dart 3.14.0 **可用**，但 **Android SDK 未安裝 → 出不了 APK**。此外 App 程式碼目前為零（`app/` 只有 `.gitkeep`，無 `pubspec.yaml`） |
+| **事實** | Flutter 3.50.1／Dart 3.14.0 **可用**；**Android SDK 已安裝**（platform-tools 37.0.3／platforms;android-36／build-tools 36.0.0）；**已產出 Android debug APK**（162,828,966 bytes，package `com.nutriaccess.nutriaccess`、minSdk 24／targetSdk 36，App 自身未宣告權限、僅由 Flutter debug manifest 帶入 INTERNET）；`app/` 79 檔（`git ls-files app/` 計 80，含 scaffold 遺留之 `.gitkeep`）、`src/nutriaccess/` 11 檔、`tests/` 2 檔；`flutter analyze` 無問題、`flutter test` 13 passed、`python3 -m pytest -q` 47 passed、Dart／Python 評分差異 0 筆。**仍缺**：release keystore（未提供 → 無 release 簽章）、上架與發布、Windows 桌面建置 |
 | **影響** | 初審**沒有可安裝的行動端 App**；M2 之後的里程碑全部排到決賽階段；M14 的 demo 錄影只能是畫面稿／研究層操作 |
 | **機率** | 確定（已發生） |
-| **緩解** | ① 行動端 APK 明確列為**決賽階段規劃**，初審不承諾；② 決賽前的可執行路徑優先做 **Windows 桌面**（省掉 Android SDK／emulator／簽章的變數）；③ 若初審需要「跑起來的東西」，轉 R2 替代交付（研究層可執行 + 畫面稿 + 錄影）；④ 若要走 APK，需在 12 月上旬補裝 Android SDK + toolchain + 簽章金鑰，並預留 3–5 天緩衝 |
-| **禁止** | 文件不得寫「已可安裝」「已有 APK」「可下載 App」；對外一律說「App 為決賽階段規劃」 |
+| **緩解** | ① 行動端目前僅有本機建置的 debug APK，**初審不主張已發布或可下載**；② 決賽前的可執行路徑優先做 **Windows 桌面**（省掉 Android SDK／emulator／簽章的變數）；③ 初審若需示範，以 Web 示範版（FastAPI＋Leaflet）＋Flutter debug APK 當場展示，**不對外提供下載**；④ release keystore 已列為待補項（見本節事實段），補齊後即可產 release 簽章包 |
+| **禁止** | 文件不得寫「已上架」「已發布」「已有 release 簽章」「可下載 App」；對外一律說「已產出 debug APK，未上架未發布；正式發布為決賽階段規劃」 |
 
 ### R2（Critical）初審無法產出可執行 App
 
@@ -305,7 +306,7 @@ python -m research.config_check --config config/scoring_weights.yaml
 ## 8. 附錄 A：初審現場問答準備（照實回答）
 
 > 原則：**權重是暫用值、未經臨床或專業人員核定**；資料是型別推論、不是店家實際菜單；
-> 沒有 IRB 管道、只跑模擬病歷；App 是**決賽階段規劃**（Android SDK 未裝 → 無 APK）。
+> 沒有 IRB 管道、只跑模擬病歷；App 僅有本機建置的 **debug APK**（未上架未發布、無 release 簽章）。
 > 被問到就照實說，不要用模糊語句帶過。
 
 | 問題 | 建議答法（照實） |
@@ -314,7 +315,7 @@ python -m research.config_check --config config/scoring_weights.yaml
 | 這個紅綠燈是臨床驗證過的嗎？ | 沒有。五維度加權的**權重與門檻都是暫用值，未經臨床或專業人員核定**；GI 因為沒有資料來源一律標「資料不足」，評分以可評估維度計算。 |
 | 餐點是這家店真的在賣的嗎？ | 不是。NTUFOOD 的公開資料只有店名、區域、型別、價位級距、座標，**沒有菜單、照片、餐點、金額、營業時間**；餐點是依「店名 + 型別」推論的代表性餐點，App 內每道菜都標「推估／Estimated」。 |
 | 你們有做過使用者研究嗎？ | 沒有 IRB 管道，**只跑模擬病歷**（合成情境），不做患者招募、不做受試者納入。 |
-| App 可以下載嗎？ | App 的可執行性屬**決賽階段規劃**（Flutter／Dart SDK 已具備，但 Android SDK 尚未安裝，因此目前產不出 APK）；初審示範以可重現的研究層與畫面稿呈現。 |
+| App 可以下載嗎？ | App 已有可執行的 V1 離線版本（Android **debug APK**，僅本機建置、**未上架未發布、無 release 簽章**）與 Web 示範版；初審示範以可重現的研究層與現場展示呈現，**不對外提供下載**。 |
 | 為什麼沒有紅燈／少吃？ | 在**暫用門檻**下，93 道菜目前沒有落到「少吃」區間（最低分 49.1，仍高於 `caution_at` 45.0；適合 48／留意 45）。這是**暫用權重＋暫用門檻尚未校準**的結果，不是評分失效；高醣、高鈉的菜色是被**臨床硬限制**（醣類／鈉上限）先篩掉。門檻要由營養師／醫師顧問核定，**我們不自行調參**。 |
 | PHFAI 的分母是什麼？ | 是該生活圈內**已收錄**的餐點數，不是全體餐點數；同時會輸出分子、資料覆蓋率與五項取得缺口，資料不足時回報「資料不足」而不是 0 或 100。 |
 
@@ -351,7 +352,7 @@ python -m research.config_check --config config/scoring_weights.yaml
 
 | ❌ 不可說 | ✅ 改說 |
 |---|---|
-| 「已可安裝／已有 APK／可下載 App」 | 「App 的可執行性屬決賽階段規劃」 |
+| 「已上架／已發布／已有 release 簽章／可下載 App」 | 「App 的可執行性屬決賽階段規劃」 |
 | 「權重由營養師核定」 | 「權重是暫用值，未經臨床或專業人員核定」 |
 | 「我們招募了患者／已通過倫理審查」 | 「只跑模擬病歷，沒有 IRB 管道」 |
 | 「這個分數是 AI 算出來的」 | 「五維度加權，權重與門檻是暫用值；GI 資料不足」 |
