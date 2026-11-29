@@ -1,7 +1,8 @@
 /// The "收藏" and "最近看過" pages (side drawer → 我的).
 ///
-/// Both lists live in memory only: V1 has no account, no cloud sync and no
-/// server, and nothing is written to the device beyond the app session.
+/// Both lists are stored **on this device only**: the app has no account, no
+/// cloud sync and no server, and nothing is uploaded anywhere.  They survive
+/// a restart of the app; a new phone starts with empty lists.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -26,8 +27,9 @@ class FavouritesScreen extends StatelessWidget {
           ? const _EmptyHint(
               icon: Icons.star_border,
               title: '還沒有收藏',
-              hint: '在餐廳詳情頁右上角按星星即可收藏。收藏只存在本次 App 執行期間，'
-                  'V1 沒有帳號也沒有雲端同步。',
+              hint: '在餐廳詳情頁右上角按星星即可收藏。'
+                  '收藏只存在這支手機（不需帳號、不上傳、不連後端）；'
+                  '換手機不會保留。',
             )
           : _RestaurantList(items: items),
     );

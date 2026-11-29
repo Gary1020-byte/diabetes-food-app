@@ -93,10 +93,15 @@ class RestaurantScorer {
   });
 
   /// The mean of the usable dish scores.
+  ///
+  /// [weightsVersion] and [weightsSource] override the ones of the scorer
+  /// (the personal weights carry their own version and source).
   RestaurantScore overall(
     List<DishScore> dishScores, {
     required String restaurantId,
     String? restaurantNameZh,
+    String? weightsVersion,
+    String? weightsSource,
   }) {
     final usable = dishScores.where((score) => score.compositeScore != null).toList();
     final insufficientCount = dishScores.length - usable.length;
@@ -123,10 +128,7 @@ class RestaurantScorer {
     double? composite;
     LightLevel light;
     if (usable.isNotEmpty) {
-      var total = 0.0;
-      for (final score in usable) {
-        total += score.compositeScore!;
-      }
+      final total = sumLikePython(usable.map((score) => score.compositeScore!));
       composite = roundLikePython(total / usable.length, 1);
       light = LightLevel.classify(composite, thresholds);
     } else {
@@ -156,8 +158,8 @@ class RestaurantScorer {
       dishCount: dishScores.length,
       degraded: degradedCount > 0,
       degradedRatio: degradedRatio,
-      weightsVersion: weightsVersion,
-      weightsSource: weightsSource,
+      weightsVersion: weightsVersion ?? this.weightsVersion,
+      weightsSource: weightsSource ?? this.weightsSource,
     );
   }
 

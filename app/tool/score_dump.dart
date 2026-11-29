@@ -13,6 +13,9 @@ import 'dart:io';
 import 'package:nutriaccess/domain/clinical/clinical.dart';
 import 'package:nutriaccess/domain/data/app_data_package.dart';
 import 'package:nutriaccess/domain/geo/geo_index.dart';
+import 'package:nutriaccess/domain/goals/goal_profiles.dart';
+import 'package:nutriaccess/domain/goals/personal_weights.dart';
+import 'package:nutriaccess/domain/goals/user_goals.dart';
 import 'package:nutriaccess/domain/models/models.dart';
 import 'package:nutriaccess/domain/nutrition/nutrition_lookup.dart';
 import 'package:nutriaccess/domain/research/phfai_calculator.dart';
@@ -24,6 +27,7 @@ Future<void> main(List<String> args) async {
   final root = Directory.current;
   final dataDir = Directory('${root.path}/assets/data');
   final configFile = File('${root.path}/assets/config/scoring_weights.yaml');
+  final goalProfilesFile = File('${root.path}/assets/config/goal_profiles.yaml');
 
   if (!dataDir.existsSync() || !configFile.existsSync()) {
     stderr.writeln('the app assets are missing — run: python scripts/build_flutter_assets.py');
@@ -31,7 +35,32 @@ Future<void> main(List<String> args) async {
     return;
   }
 
+  // The picked goals (``--goal less_salt`` …).  Without a goal the tool
+  // scores with the canonical weights, exactly like the app does.
+  final goalIds = <String>[];
+  for (var i = 0; i < args.length; i++) {
+    if (args[i] == '--goal' && i + 1 < args.length) {
+      goalIds.add(args[i + 1]);
+      i++;
+    }
+  }
+
   final config = ScoringConfig.load(configFile.readAsStringSync());
+  PersonalWeightProfile? personal;
+  if (goalIds.isNotEmpty) {
+    if (!goalProfilesFile.existsSync()) {
+      stderr.writeln('the goal configuration is missing — run: python scripts/build_flutter_assets.py');
+      exitCode = 2;
+      return;
+    }
+    personal = PersonalWeightProfile.compose(
+      base: config.weights,
+      goals: UserGoals(goalIds.toSet()),
+      profiles: GoalProfiles.parse(goalProfilesFile.readAsStringSync()),
+      now: DateTime.now(),
+    );
+  }
+  final weights = personal?.weights ?? config.weights;
 
   Map<String, Object?> readJson(String name) =>
       jsonDecode(File('${dataDir.path}/$name').readAsStringSync()) as Map<String, Object?>;
@@ -67,7 +96,7 @@ Future<void> main(List<String> args) async {
   // --- the dishes -------------------------------------------------------- //
   final meals = <Map<String, Object?>>[];
   for (final meal in package.meals) {
-    final score = mealScorer.score(meal, config.weights);
+    final score = mealScorer.score(meal, weights);
     meals.add(<String, Object?>{
       'mealId': score.mealId,
       'mealNameZh': score.mealNameZh,
@@ -106,11 +135,19 @@ Future<void> main(List<String> args) async {
   final restaurants = <Map<String, Object?>>[];
   for (final restaurant in package.restaurants) {
     final dishes = <DishScore>[];
+    // The grouping rule of the engine: the templates linked to the restaurant
+    // first, then the genre level templates of its genre — the **order**
+    // matters, because the restaurant score is the mean of the dish scores
+    // and the summation order decides the last digit of the rounding.
     for (final meal in package.meals) {
-      final linked = meal.restaurantId == restaurant.restaurantId;
-      final genreLevel = meal.restaurantId == null && meal.genre == restaurant.genre;
-      if (!linked && !genreLevel) continue;
-      dishes.add(mealScorer.score(meal, config.weights));
+      if (meal.restaurantId == restaurant.restaurantId) {
+        dishes.add(mealScorer.score(meal, weights));
+      }
+    }
+    for (final meal in package.meals) {
+      if (meal.restaurantId == null && meal.genre == restaurant.genre) {
+        dishes.add(mealScorer.score(meal, weights));
+      }
     }
     final score = restaurantScorer.overall(
       dishes,
@@ -134,7 +171,7 @@ Future<void> main(List<String> args) async {
   final condition = UserCondition.v1Default(maxWalkM: config.phfai.radiusM.round());
   final phfai = <Map<String, Object?>>[];
   for (final origin in package.startPoints) {
-    final result = phfaiCalculator.compute(condition, origin);
+    final result = phfaiCalculator.compute(condition, origin, personal: personal);
     phfai.add(<String, Object?>{
       'originId': result.originId,
       'status': result.status,
@@ -151,8 +188,10 @@ Future<void> main(List<String> args) async {
   }
 
   final payload = <String, Object?>{
-    'weightsVersion': config.version,
-    'weightsSource': config.source,
+    'weightsVersion': weights.version,
+    'weightsSource': weights.source,
+    'goals': goalIds,
+    'derivedAt': personal?.derivedAt.toIso8601String(),
     'mealCount': meals.length,
     'restaurantCount': restaurants.length,
     'meals': meals,

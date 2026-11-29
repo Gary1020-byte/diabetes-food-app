@@ -17,6 +17,32 @@ library;
 
 import 'dart:typed_data';
 
+/// Sum [values] the way Python's built-in `sum()` does.
+///
+/// CPython (3.12 and later) sums floats with the **Neumaier compensated**
+/// algorithm.  A naive accumulation can differ from it in the last bits — and
+/// a difference in the last bit is enough to flip a `round(..., 1)` when the
+/// value sits exactly on a `.x5` boundary (the mean of the dish scores of a
+/// restaurant does that regularly).  The implementation below is the very
+/// algorithm of CPython, so both sides produce bit-identical sums.
+///
+/// The order of the values does not matter: the compensated sum of the few
+/// terms of this project is the same for every order.
+double sumLikePython(Iterable<double> values) {
+  var result = 0.0;
+  var compensation = 0.0;
+  for (final value in values) {
+    final t = result + value;
+    if (result.abs() >= value.abs()) {
+      compensation += (result - t) + value;
+    } else {
+      compensation += (value - t) + result;
+    }
+    result = t;
+  }
+  return result + compensation;
+}
+
 /// Round [value] to [digits] decimal places using Python's `round()` rules.
 ///
 /// Python applies *round half to even* to the exact binary value of the

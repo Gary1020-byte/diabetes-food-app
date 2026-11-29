@@ -62,14 +62,23 @@ class LightExplanationScreen extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               child: Column(
                 children: <Widget>[
-                  _weightRow('碳水', config.weights.carbs, '每餐總碳水克數（TFDA × 推定量份量）'),
-                  _weightRow('糖', config.weights.sugar, '添加糖負荷代理值（近似對應，非臨床標示）'),
-                  _weightRow('纖維', config.weights.fiber, '每餐膳食纖維克數'),
-                  _weightRow('GI', config.weights.gi, '恆為未知：沒有合法可引用的 GI 來源，不參與計分'),
-                  _weightRow('烹調方式', config.weights.cookingMethod, '由成分清單推得的分類層級估計'),
+                  _weightRow('碳水', state.activeWeights.carbs, '每餐總碳水克數（TFDA × 推定量份量）'),
+                  _weightRow('糖', state.activeWeights.sugar, '添加糖負荷代理值（近似對應，非臨床標示）'),
+                  _weightRow('纖維', state.activeWeights.fiber, '每餐膳食纖維克數'),
+                  _weightRow('GI', state.activeWeights.gi, '恆為未知：沒有合法可引用的 GI 來源，不參與計分'),
+                  _weightRow('烹調方式', state.activeWeights.cookingMethod, '由成分清單推得的分類層級估計'),
                 ],
               ),
             ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            state.personalProfile == null
+                ? '燈號是依「你的目標對應的權重」算出的暫用值；'
+                    '你尚未勾選任何目標，因此目前使用的是預設權重。'
+                : '燈號是依「你的目標對應的權重」算出的暫用值 — '
+                    '${state.personalProfile!.uiSource}',
+            style: const TextStyle(fontSize: 11, color: Colors.black54, height: 1.4),
           ),
           const SizedBox(height: 10),
           WeightsNotice(config: config),
@@ -89,7 +98,7 @@ class LightExplanationScreen extends StatelessWidget {
                   _bullet('營養是每 100g 基準的推估值，不是這份便當有幾大卡。'),
                   _bullet('GI 沒有任何合法來源，恆為未知；每一個燈號都是降級評分。'),
                   _bullet('權重與門檻是暫用值，尚未經營養師顧問核定，也未經臨床或專業人員核定。'),
-                  _bullet('暫用門檻下目前沒有菜色落到「少吃」——這是門檻尚未校準的結果，不是資料分布已驗證。'),
+                  _bullet('暫用門檻下目前沒有菜色落到「少吃」——這是門檻尚未校準的結果，\n不是資料分布經過驗證的結論。'),
                   _bullet('沒有拍照片、沒有菜單辨識、沒有個人化病歷、沒有血糖紀錄。'),
                 ],
               ),

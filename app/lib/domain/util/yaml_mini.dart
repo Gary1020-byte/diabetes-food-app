@@ -6,6 +6,9 @@
 /// * nested maps (indentation based)
 /// * block lists (`- item`) and lists of maps
 /// * inline lists `[a, b]` and inline lists of lists `[[1, 2], [3, 4]]`
+/// * **flow mappings** `{key: value, ...}` (also the empty `{}` and nested
+///   flow mappings) — the goal profiles file `config/goal_profiles.yaml`
+///   needs them (`weight_delta: {cooking_method: 0.15}`)
 /// * scalars: quoted strings, numbers, `true`/`false`, `null`/`~`, bare strings
 /// * `#` comments (outside quotes)
 ///
@@ -201,10 +204,23 @@ List<String> _splitTopLevel(String text, {String separator = ','}) {
   return parts.where((part) => part.isNotEmpty).toList();
 }
 
-/// Parses a single scalar (or inline list).
+/// Parses a single scalar (or inline list / flow mapping).
 Object? _parseScalar(String text) {
   final value = text.trim();
   if (value.isEmpty) return null;
+  if (value.startsWith('{')) {
+    if (!value.endsWith('}')) {
+      throw YamlError('unterminated flow mapping: $text');
+    }
+    final inner = value.substring(1, value.length - 1).trim();
+    final mapping = <String, Object?>{};
+    if (inner.isEmpty) return mapping;
+    for (final part in _splitTopLevel(inner)) {
+      final separator = _splitKey(part);
+      mapping[separator.$1] = _parseScalar(separator.$2);
+    }
+    return mapping;
+  }
   if (value.startsWith('[')) {
     if (!value.endsWith(']')) {
       throw YamlError('unterminated inline list: $text');

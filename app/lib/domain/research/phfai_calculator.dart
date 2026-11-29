@@ -14,9 +14,11 @@ library;
 
 import '../clinical/clinical.dart';
 import '../geo/geo_index.dart';
+import '../goals/personal_weights.dart';
 import '../models/models.dart';
 import '../scoring/meal_scorer.dart';
 import '../scoring/scoring_config.dart';
+import '../scoring/weights.dart';
 import '../util/rounding.dart';
 
 /// One of the five access gaps.
@@ -300,8 +302,9 @@ class PhfaiCalculator {
     StartPoint origin,
     List<CircleCandidate> candidates,
     List<CircleCandidate> accessible,
-    Map<String, int?> excludedCounts,
-  ) {
+    Map<String, int?> excludedCounts, {
+    Weights? personalWeights,
+  }) {
     // --- price gap ------------------------------------------------------- //
     final accessibleTiers = accessible
         .map((candidate) => candidate.priceTier)
@@ -363,7 +366,7 @@ class PhfaiCalculator {
     // --- information gap ------------------------------------------------- //
     var sufficient = 0;
     for (final candidate in candidates) {
-      final score = mealScorer.score(candidate.meal, config.weights);
+      final score = mealScorer.score(candidate.meal, personalWeights ?? config.weights);
       if (!score.degraded && score.dataSufficiency == DataSufficiency.sufficient) {
         sufficient++;
       }
@@ -423,7 +426,18 @@ class PhfaiCalculator {
   }
 
   /// Computes the PHFAI of [condition] at [origin].
-  PhfaiResult compute(UserCondition condition, StartPoint origin) {
+  ///
+  /// With the personal weights (the user picked a goal) the accessible set is
+  /// reduced to the dishes whose **personal score is at least the median** of
+  /// the scores of the life circle (the spec §13.4) — that is what makes the
+  /// numerator smaller than the denominator.  Without a goal the definition
+  /// of the research layer is kept unchanged (the canonical parity).
+  PhfaiResult compute(
+    UserCondition condition,
+    StartPoint origin, {
+    PersonalWeightProfile? personal,
+  }) {
+    final personalWeights = personal?.weights;
     final radius = config.phfai.radiusM;
     final minDenominator = config.phfai.minDenominator;
     final minCoverage = config.phfai.minCoverage;
@@ -431,12 +445,49 @@ class PhfaiCalculator {
     final candidates = circleCandidates(origin);
     final evaluation = evaluateCandidates(condition, candidates);
     final denominator = candidates.length;
-    final numerator = evaluation.accessible.length;
-    final gapList = gaps(condition, origin, candidates, evaluation.accessible, evaluation.excluded);
 
     final scored = candidates
-        .map((candidate) => mealScorer.score(candidate.meal, config.weights))
+        .map((candidate) => mealScorer.score(candidate.meal, personalWeights ?? config.weights))
         .toList();
+
+    // --- the personal median filter (only with the personal weights) ------ //
+    var accessible = evaluation.accessible;
+    var excluded = evaluation.excluded;
+    var excludedDishes = evaluation.excludedDishes;
+    var personalMedianNote = '';
+    if (personal != null && personal.goalIds.isNotEmpty) {
+      final scoresById = <String, double>{};
+      for (var i = 0; i < candidates.length; i++) {
+        final score = scored[i].compositeScore;
+        if (score == null) continue;
+        scoresById[candidates[i].meal.mealId] = score;
+      }
+      final values = scoresById.values.toList()..sort();
+      final median = values.isEmpty ? 0.0 : _median(values);
+      final kept = <CircleCandidate>[];
+      for (final candidate in accessible) {
+        final score = scoresById[candidate.meal.mealId];
+        if (score != null && score >= median) {
+          kept.add(candidate);
+          continue;
+        }
+        excluded['personalized_score'] = (excluded['personalized_score'] ?? 0) + 1;
+        excludedDishes++;
+      }
+      accessible = kept;
+      personalMedianNote = ' 個人化規則：|A| 另取「個人化分數 ≥ 該生活圈分數中位數 $median」的餐點。';
+    }
+
+    final numerator = accessible.length;
+    final gapList = gaps(
+      condition,
+      origin,
+      candidates,
+      accessible,
+      excluded,
+      personalWeights: personalWeights,
+    );
+
     final withPrice = candidates.where((candidate) => candidate.priceTier != null).length;
     double? dimensionCoverage(bool Function(DishScore score) all) {
       if (scored.isEmpty) return 0;
@@ -470,7 +521,9 @@ class PhfaiCalculator {
     } else {
       status = 'ok';
       phfaiValue = roundLikePython(100.0 * numerator / denominator, 2);
-      note = 'PHFAI = 100 × |A| / |M| = 100 × $numerator / $denominator = ${phfaiValue.toStringAsFixed(2)}。';
+      note =
+          'PHFAI = 100 × |A| / |M| = 100 × $numerator / $denominator = ${phfaiValue.toStringAsFixed(2)}。'
+          '$personalMedianNote';
     }
 
     final lowCoverage = coverage < minCoverage;
@@ -491,12 +544,12 @@ class PhfaiCalculator {
       coverageByDimension: coverageByDimension,
       gaps: gapList,
       excludedByReason: <String, int?>{
-        ...evaluation.excluded,
-        'excluded_dishes': evaluation.excludedDishes,
+        ...excluded,
+        'excluded_dishes': excludedDishes,
       },
       statusNote: note,
-      weightsVersion: config.version,
-      weightsSource: config.source,
+      weightsVersion: (personalWeights ?? config.weights).version,
+      weightsSource: (personalWeights ?? config.weights).source,
     );
   }
 }

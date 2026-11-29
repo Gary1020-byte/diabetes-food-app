@@ -6,6 +6,7 @@
 library;
 
 import '../models/models.dart';
+import '../util/rounding.dart';
 import '../util/yaml_mini.dart';
 
 /// Thrown when the scoring configuration is missing or incomplete.
@@ -125,7 +126,7 @@ class Weights {
       final value = weightOf(dimension);
       if (value != null) selected[dimension] = value;
     }
-    final total = selected.values.fold<double>(0, (sum, value) => sum + value);
+    final total = sumLikePython(selected.values);
     if (total <= 0) {
       throw UnresolvedScoringConfig(
         'weights for ${selected.keys.map((d) => d.name).toList()} sum to $total; '

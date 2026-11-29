@@ -40,6 +40,12 @@ dependencies:
   latlong2: ^0.10.1
   url_launcher: ^6.3.3
 
+  # The device side storage of the goals, the personal weights and the two
+  # personal lists.  The MVP document specifies Drift (SQLite); this V1
+  # minimal version uses shared_preferences as a stand-in — the data format
+  # is designed so that the UI does not have to change when it moves to Drift.
+  shared_preferences: ^2.3.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

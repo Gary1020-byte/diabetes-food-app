@@ -277,13 +277,13 @@ class MealScorer {
     } else {
       dataSufficiency = degraded ? DataSufficiency.partial : DataSufficiency.sufficient;
       final normalised = activeWeights.renormalized(available);
-      var total = 0.0;
+      final terms = <double>[];
       for (final dimension in scorableDimensions) {
         final score = dimensionScores[dimension];
         if (score == null || !normalised.containsKey(dimension)) continue;
-        total += normalised[dimension]! * score;
+        terms.add(normalised[dimension]! * score);
       }
-      composite = roundLikePython(100.0 * total, 1);
+      composite = roundLikePython(100.0 * sumLikePython(terms), 1);
       light = LightLevel.classify(composite, config.lightThresholds);
       if (degraded) {
         degradationReason =
@@ -333,8 +333,11 @@ class MealScorer {
       missingDimensions: missing,
       dataSufficiency: dataSufficiency,
       dimensionProvenance: provenance,
-      weightsVersion: config.version,
-      weightsSource: config.source,
+      // The version and the source of the weights that were **used**: with
+      // the canonical weights they are the ones of the configuration file,
+      // with the personal weights they carry the personal derivation.
+      weightsVersion: activeWeights.version,
+      weightsSource: activeWeights.source,
       weightsProvisional: activeWeights.isProvisional,
       reasons: reasons,
       dimensionNotes: dimensionNotes,
@@ -357,7 +360,6 @@ class MealScorer {
       provenanceNote: meal.provenanceNote,
     );
   }
-
   /// The sub-score of the carbohydrate dimension.
   double? carbScore(Meal meal) => _bandScore(config.dimensionBands.carbs, meal.nutrition.carbsG);
 

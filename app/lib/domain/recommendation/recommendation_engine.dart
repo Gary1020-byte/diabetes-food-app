@@ -15,10 +15,12 @@ library;
 import '../clinical/clinical.dart';
 import '../filter/filter_state.dart';
 import '../geo/geo_index.dart';
+import '../goals/goal_preference_scorer.dart';
 import '../models/models.dart';
 import '../scoring/meal_scorer.dart';
 import '../scoring/restaurant_scorer.dart';
 import '../scoring/scoring_config.dart';
+import '../scoring/weights.dart';
 
 /// One ranked restaurant.
 class ScoredRestaurant {
@@ -160,8 +162,14 @@ class RecommendationEngine {
     required LatLng origin,
     required FilterState filter,
     required UserCondition condition,
+    Weights? personalWeights,
+    GoalPreferenceScorer? goalPreferences,
     int limit = 200,
   }) {
+    // The five light dimensions may use the personal weights; the ranking
+    // weights stay the canonical ones (the spec §13.4 — one weight source
+    // per layer, so there is never a second set of numbers).
+    final activeWeights = personalWeights ?? config.weights;
     final within = geoIndex.withinRadius(origin, filter.distance.meters);
     final excludedReasons = <String, int>{
       'allergen': 0,
@@ -176,7 +184,7 @@ class RecommendationEngine {
 
     final allDishScores = <DishScore>[];
     for (final meal in meals) {
-      allDishScores.add(mealScorer.score(meal, config.weights));
+      allDishScores.add(mealScorer.score(meal, activeWeights));
     }
     final scoreById = <String, DishScore>{
       for (final score in allDishScores) score.mealId: score,
@@ -203,6 +211,7 @@ class RecommendationEngine {
 
       // --- the clinical hard constraints -------------------------------- //
       final kept = <DishScore>[];
+      final keptMeals = <Meal>[];
       var violated = false;
       for (final meal in mealsOfRestaurant(restaurant)) {
         final dish = scoreById[meal.mealId];
@@ -218,12 +227,15 @@ class RecommendationEngine {
           continue;
         }
         kept.add(dish);
+        keptMeals.add(meal);
       }
 
       final score = restaurantScorer.overall(
         kept,
         restaurantId: restaurant.restaurantId,
         restaurantNameZh: restaurant.nameZh,
+        weightsVersion: activeWeights.version,
+        weightsSource: activeWeights.source,
       );
 
       if (!filter.lightLevels.contains(score.light.kind)) {
@@ -232,8 +244,9 @@ class RecommendationEngine {
         continue;
       }
 
-      final topDish = _topDish(kept);
-      final terms = _terms(score, priceTier, distance, topDish);
+      final top = _topDish(kept);
+      final topDish = top?.score;
+      final terms = _terms(score, priceTier, distance, topDish, keptMeals, goalPreferences);
       final sortScore = _sortScore(terms);
 
       scored.add(ScoredRestaurant(
@@ -264,21 +277,27 @@ class RecommendationEngine {
       excludedCount: excludedCount,
       excludedReasons: excludedReasons,
       coverage: allDishScores.isEmpty ? null : usable / allDishScores.length,
-      weightsVersion: config.version,
-      weightsSource: config.source,
+      weightsVersion: activeWeights.version,
+      weightsSource: activeWeights.source,
       degraded: allDishScores.any((score) => score.degraded),
     );
   }
 
-  DishScore? _topDish(List<DishScore> dishes) {
+  ({DishScore score, Meal meal})? _topDish(List<DishScore> dishes) {
     DishScore? best;
+    Meal? bestMeal;
     for (final dish in dishes) {
       if (dish.compositeScore == null) continue;
       if (best == null || (dish.compositeScore ?? 0) > (best.compositeScore ?? 0)) {
         best = dish;
+        bestMeal = meals.firstWhere(
+          (meal) => meal.mealId == dish.mealId,
+          orElse: () => throw StateError('dish ${dish.mealId} is not in the data package'),
+        );
       }
     }
-    return best;
+    if (best == null || bestMeal == null) return null;
+    return (score: best, meal: bestMeal);
   }
 
   /// The terms of the ranking score.
@@ -287,6 +306,8 @@ class RecommendationEngine {
     int? priceTier,
     double distanceM,
     DishScore? topDish,
+    List<Meal> keptMeals,
+    GoalPreferenceScorer? goalPreferences,
   ) {
     final terms = <String, double>{};
     final health = score.compositeScore;
@@ -295,7 +316,28 @@ class RecommendationEngine {
     if (price != null) terms['P'] = price;
     final reference = config.sorting.distanceReferenceM;
     terms['D'] = reference <= 0 ? 0 : (1.0 - distanceM / reference).clamp(0.0, 1.0);
-    terms['F'] = config.sorting.preferenceDefaultScore;
+    // F: the preference match.  V1 has no user preferences, so the canonical
+    // value is the default; the **goal preference** (the spec §13.4) can only
+    // raise it — a restaurant whose dishes fit the picked goal moves up, it is
+    // never punished below the default.  The goal score of a restaurant is
+    // the mean of the goal scores of its dishes (the same aggregation the
+    // traffic light of a restaurant uses).
+    var preference = config.sorting.preferenceDefaultScore;
+    if (goalPreferences != null && keptMeals.isNotEmpty) {
+      var total = 0.0;
+      var counted = 0;
+      for (final meal in keptMeals) {
+        final goalScore = goalPreferences.scoreOf(meal, mealScorer);
+        if (goalScore == null) continue;
+        total += goalScore;
+        counted++;
+      }
+      if (counted > 0) {
+        final mean = total / counted;
+        if (mean > preference) preference = mean;
+      }
+    }
+    terms['F'] = preference;
     final confidence = config.sorting.confidenceToC[topDish?.confidence.wire ?? 'Unknown'];
     if (confidence != null) terms['C'] = confidence;
     return terms;

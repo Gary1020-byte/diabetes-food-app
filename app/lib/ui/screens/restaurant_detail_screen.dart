@@ -100,6 +100,14 @@ class RestaurantDetailScreen extends StatelessWidget {
               ),
           const SizedBox(height: 6),
           WeightsNotice(config: state.config),
+          const SizedBox(height: 6),
+          Text(
+            state.personalProfile == null
+                ? '燈號依預設權重計算（尚未勾選任何目標）。'
+                : '燈號依你的目標：${state.goalLabels.join('、')} 推導的權重計算 — '
+                    '${state.personalSourceLabel}',
+            style: const TextStyle(fontSize: 11, color: Colors.black54, height: 1.4),
+          ),
           const SizedBox(height: 8),
           const EstimateDisclaimer(
             text: '數字是估計範圍，僅供參考；份量與營養為型別推論的推估值，'
