@@ -124,10 +124,7 @@ class GoalsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    personal == null
-                        ? '來源：權重為暫用值・尚未經營養師顧問核定'
-                            '（尚未勾選任何目標，使用預設權重）'
-                        : '來源：${personal.uiSource}',
+                    '來源：${state.personalSourceLabel}',
                     style: const TextStyle(fontSize: 12, height: 1.5),
                   ),
                   Text(

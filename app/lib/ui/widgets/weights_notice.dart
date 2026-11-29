@@ -57,7 +57,7 @@ class WeightsNotice extends StatelessWidget {
                 child: Text(
                   provisional
                       ? '評分權重與門檻為暫用值，尚未經營養師顧問核定'
-                      : '評分權重與門檻已核定',
+                      : '評分權重與門檻來自設定檔（請一併確認版本與來源）',
                   style: TextStyle(
                     fontSize: 12,
                     color: color,

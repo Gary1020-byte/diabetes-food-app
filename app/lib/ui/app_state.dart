@@ -85,6 +85,16 @@ class AppState extends ChangeNotifier {
   /// a goal, the canonical ones otherwise.
   Weights get activeWeights => personalProfile?.weights ?? config.weights;
 
+  /// The labels of the picked goals (in the order the user picked them).
+  List<String> get goalLabels => <String>[
+        for (final id in goals.orderedIds) goalProfiles.goals[id]?.label ?? id,
+      ];
+
+  /// The source line of the personal weights the user can read.
+  String get personalSourceLabel => personalProfile == null
+      ? '權重為暫用值・尚未經營養師顧問核定（尚未勾選任何目標，使用預設權重）'
+      : '依你的勾選推導（${goalLabels.join('、')}）＋ 暫用值・尚未經營養師顧問核定';
+
   /// The current filter (shared by the map and the list).
   FilterState filter = FilterState.initial(const <String>[]);
 

@@ -104,8 +104,8 @@ class RestaurantDetailScreen extends StatelessWidget {
           Text(
             state.personalProfile == null
                 ? '燈號依預設權重計算（尚未勾選任何目標）。'
-                : '燈號依你的目標：${state.goals.orderedIds.map((id) => state.goalProfiles.goals[id]?.label ?? id).join('、')}'
-                    ' 推導的權重計算 — ${state.personalProfile!.uiSource}',
+                : '燈號依你的目標：${state.goalLabels.join('、')} 推導的權重計算 — '
+                    '${state.personalSourceLabel}',
             style: const TextStyle(fontSize: 11, color: Colors.black54, height: 1.4),
           ),
           const SizedBox(height: 8),

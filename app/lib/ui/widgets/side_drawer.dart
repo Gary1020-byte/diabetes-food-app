@@ -60,8 +60,7 @@ class AppSideDrawer extends StatelessWidget {
               subtitle: Text(
                 state.goals.isEmpty
                     ? '尚未勾選目標（使用預設權重）'
-                    : '已勾選 ${state.goals.length} 項：'
-                        '${state.goals.orderedIds.map((id) => state.goalProfiles.goals[id]?.label ?? id).join('、')}',
+                    : '已勾選 ${state.goals.length} 項：${state.goalLabels.join('、')}',
                 style: const TextStyle(fontSize: 11),
               ),
               onTap: () {
