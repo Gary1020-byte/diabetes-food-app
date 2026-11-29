@@ -76,8 +76,8 @@
 |---|---|---|---|---|
 | M1 | **安裝 Flutter SDK**（Linux） | `flutter --version` 可用；`flutter doctor` 綠；**✅ 已完成**（Flutter 3.50.1／Dart 3.14.0 可用；Android SDK 亦已安裝） | 需要磁碟 ≥ 10 GB + 網路（首次下載 SDK／engine artifacts） | 2026-12-05 |
 | M2 | App skeleton | `app/pubspec.yaml`、`windows/`（桌面優先）、Drift schema 落地；**Android 端已可產 debug APK**（未上架未發布）；release 簽章與上架待補（見 R1） | M1 | 2026-12-12 |
-| M3 | 資料包產出 | `scripts/build_app_bundle.py` → `app/assets/data/*` + manifest | 資料管線 + `04` §2 | 2026-12-15 |
-| M4 | Drift seed 匯入 | 首次啟動匯入 176/93/≈400 列，< 3 s；`AppMeta` 版本正確 | M2 + M3 | 2026-12-18 |
+| M3 | 資料包產出 | `scripts/export_app_data.py` → `scripts/build_flutter_assets.py` → `app/assets/data/*`（含 `assets_manifest.json` 的 sha256） | 資料管線 + `04` §2 | 2026-12-15 |
+| M4 | 離線資料包載入（**V1 未落地 Drift／SQLite**） | 改用 App 內建 JSON 離線資料包（`app/assets/data/*.json`，由 `scripts/build_flutter_assets.py` 產生、不入版控）；Drift schema 落地列為後續可選項 | M2 + M3 | 2026-12-18 |
 | M5 | 五維度評分 + 燈號 | `MealScorer` / `LightLevel` / `RestaurantScorer`，含 GI 降級與「資料不足」路徑 | M4 + `02`/`03` | 2026-12-26 |
 | M6 | 地圖首頁 | `flutter_map` + OSM 圖磚 + 餐廳節點（顏色＝整體燈號）+ 底部卡片 | M5 | 2027-01-02 |
 | M7 | 餐廳列表 + 篩選 | 排序切換（距離／分數）、距離 500/1000/2000/5000、價位 1–5、種類多選、燈號多選 | M5 | 2027-01-09 |
@@ -223,12 +223,14 @@
 
 | 順位 | 立即行動（11/29–11/30） | 之後 |
 |---|---|---|
-| 1 | **啟動 Flutter SDK 安裝**（背景執行，不阻塞其他工作） | M1 完測 |
-| 2 | **M0.3/M0.4 研究層最小可執行**（替代交付的核心） | M11 完整化 |
-| 3 | M0.5/M0.6 畫面稿 + 錄影 | M12/M13 權重核定 |
+| 1 | **啟動 Flutter SDK 安裝**（背景執行，不阻塞其他工作）——**✅ 已完成**（Flutter 3.50.1／Dart 3.14.0 可用，Android SDK 已安裝） | M1 完測 |
+| 2 | **M0.3/M0.4 研究層最小可執行**（替代交付的核心）——**✅ 已完成**（研究層 `src/nutriaccess/`，47 項測試通過） | M11 完整化 |
+| 3 | M0.5/M0.6 畫面稿 + 錄影——**🟡 部分完成**（畫面稿與截圖已產：App 7 張、Web 5 張；終端執行錄影未錄） | M12/M13 權重核定 |
 | 4 | R8：寫信問作者關於 demo binary 的授權範圍 | 取得回覆後決定是否完整打包 |
-| 5 | M0.2 資料管線跑一次（需網路 + `uv run --with pytest`） | 修正 P1–P5 |
+| 5 | M0.2 資料管線跑一次（需網路 + `uv run --with pytest`）——**✅ 已完成**（資料管線可重跑且已跑過） | 修正 P1–P5 |
 | 6 | （無——V1 不做視覺模型與其資料來源評估；見 §5 V2 規劃） | 邀請／取得營養師顧問核定（**初審後待補**，R12 / `03` §8.2） |
+
+（11/29–11/30 的立即行動皆已完成；送件前剩餘待決項見 PM 回報。）
 
 ---
 
@@ -261,10 +263,10 @@ deliverable/
 │   └── data_provenance.md          來源、授權、欄位字典
 ├── app/
 │   ├── screenshots/                App 手機截圖 390×844 共 7 張（實際 App 產物）
-│   └── README-app.md               `app/` 的執行說明與命令
+│   └── README.md                   `app/` 的執行說明與命令
 ├── web/
 │   ├── screenshots/                Web 示範截圖 5 張
-│   └── README-web.md               `web/` 的執行說明與命令
+│   └── README.md                   `web/` 的執行說明與命令
 └── reports/
     ├── evaluation.json             200 組案例評估結果（機器可讀）
     ├── sample_results.md           200 組案例摘要表（給評審快速看）
