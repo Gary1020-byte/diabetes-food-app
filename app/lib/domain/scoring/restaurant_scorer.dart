@@ -128,10 +128,7 @@ class RestaurantScorer {
     double? composite;
     LightLevel light;
     if (usable.isNotEmpty) {
-      var total = 0.0;
-      for (final score in usable) {
-        total += score.compositeScore!;
-      }
+      final total = sumLikePython(usable.map((score) => score.compositeScore!));
       composite = roundLikePython(total / usable.length, 1);
       light = LightLevel.classify(composite, thresholds);
     } else {

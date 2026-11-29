@@ -277,13 +277,13 @@ class MealScorer {
     } else {
       dataSufficiency = degraded ? DataSufficiency.partial : DataSufficiency.sufficient;
       final normalised = activeWeights.renormalized(available);
-      var total = 0.0;
+      final terms = <double>[];
       for (final dimension in scorableDimensions) {
         final score = dimensionScores[dimension];
         if (score == null || !normalised.containsKey(dimension)) continue;
-        total += normalised[dimension]! * score;
+        terms.add(normalised[dimension]! * score);
       }
-      composite = roundLikePython(100.0 * total, 1);
+      composite = roundLikePython(100.0 * sumLikePython(terms), 1);
       light = LightLevel.classify(composite, config.lightThresholds);
       if (degraded) {
         degradationReason =
