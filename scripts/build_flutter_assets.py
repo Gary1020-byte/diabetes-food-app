@@ -11,6 +11,9 @@ What it does
    ``app/assets/config/`` — the Dart app loads the weights from that asset,
    never from a hard-coded value, and the file must be identical to the one
    the Python engine reads;
+2b. copies ``config/goal_profiles.yaml`` **byte for byte** into
+   ``app/assets/config/`` as well — the goal→weight mapping is the second
+   configuration file of the app (the app never writes its own copy);
 3. writes ``app/assets/data/meal_ingredients.json``: the per-ingredient
    portions of every dish template.  The export format does not carry them
    (the pipeline publishes only four aggregate weight categories), but the
@@ -44,6 +47,7 @@ if str(SRC_DIR) not in sys.path:
 
 EXPORT_DIR = REPO_ROOT / "data" / "export"
 CONFIG_PATH = REPO_ROOT / "config" / "scoring_weights.yaml"
+GOAL_PROFILES_PATH = REPO_ROOT / "config" / "goal_profiles.yaml"
 APP_DIR = REPO_ROOT / "app"
 ASSET_DATA_DIR = APP_DIR / "assets" / "data"
 ASSET_CONFIG_DIR = APP_DIR / "assets" / "config"
@@ -90,15 +94,21 @@ def _copy_exports() -> dict[str, Path]:
     return copied
 
 
-def _copy_config() -> Path:
+def _copy_config() -> tuple[Path, Path]:
     if not CONFIG_PATH.exists():
         _fail(f"the scoring configuration is missing: {CONFIG_PATH}")
+    if not GOAL_PROFILES_PATH.exists():
+        _fail(f"the goal configuration is missing: {GOAL_PROFILES_PATH}")
     ASSET_CONFIG_DIR.mkdir(parents=True, exist_ok=True)
     target = ASSET_CONFIG_DIR / "scoring_weights.yaml"
     shutil.copyfile(CONFIG_PATH, target)
     if _sha256(target) != _sha256(CONFIG_PATH):
         _fail("the copied scoring configuration is not identical to the repository one")
-    return target
+    goal_target = ASSET_CONFIG_DIR / "goal_profiles.yaml"
+    shutil.copyfile(GOAL_PROFILES_PATH, goal_target)
+    if _sha256(goal_target) != _sha256(GOAL_PROFILES_PATH):
+        _fail("the copied goal configuration is not identical to the repository one")
+    return target, goal_target
 
 
 def _write_meal_ingredients() -> Path:
@@ -149,13 +159,17 @@ def _write_meal_ingredients() -> Path:
     return target
 
 
-def _write_manifest(files: dict[str, Path], config_target: Path) -> Path:
+def _write_manifest(files: dict[str, Path], config_target: Path, goal_target: Path) -> Path:
     manifest = {
         "generatedBy": "scripts/build_flutter_assets.py",
         "note": "本檔由腳本產生，請勿手改；重新執行腳本即可重建。",
         "files": {
             name: {"bytes": path.stat().st_size, "sha256": _sha256(path)}
             for name, path in sorted(files.items())
+        },
+        "config": {
+            "scoring_weights.yaml": {"bytes": config_target.stat().st_size, "sha256": _sha256(config_target)},
+            "goal_profiles.yaml": {"bytes": goal_target.stat().st_size, "sha256": _sha256(goal_target)},
         },
     }
     target = ASSET_DATA_DIR / "assets_manifest.json"
@@ -182,16 +196,17 @@ def _check_counts() -> None:
 
 def main() -> int:
     copied = _copy_exports()
-    config_target = _copy_config()
+    config_target, goal_target = _copy_config()
     ingredients_target = _write_meal_ingredients()
     copied[ingredients_target.name] = ingredients_target
     _check_counts()
-    manifest_target = _write_manifest(copied, config_target)
+    manifest_target = _write_manifest(copied, config_target, goal_target)
 
     print("[build_flutter_assets] App 資料包已產生（未入版控，請勿手改）")
     for name, path in sorted(copied.items()):
         print(f"  - app/assets/data/{name}（{path.stat().st_size} bytes）")
     print(f"  - app/assets/config/scoring_weights.yaml（{config_target.stat().st_size} bytes）")
+    print(f"  - app/assets/config/goal_profiles.yaml（{goal_target.stat().st_size} bytes）")
     print(f"  - app/assets/data/{manifest_target.name}")
     return 0
 
