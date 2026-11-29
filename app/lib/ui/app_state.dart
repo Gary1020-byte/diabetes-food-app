@@ -10,11 +10,17 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/clinical/clinical.dart';
 import '../domain/data/app_data_package.dart';
 import '../domain/filter/filter_state.dart';
 import '../domain/geo/geo_index.dart';
+import '../domain/goals/goal_preference_scorer.dart';
+import '../domain/goals/goal_profiles.dart';
+import '../domain/goals/local_store.dart';
+import '../domain/goals/personal_weights.dart';
+import '../domain/goals/user_goals.dart';
 import '../domain/models/models.dart';
 import '../domain/nutrition/nutrition_lookup.dart';
 import '../domain/recommendation/recommendation_engine.dart';
@@ -22,6 +28,7 @@ import '../domain/research/phfai_calculator.dart';
 import '../domain/scoring/meal_scorer.dart';
 import '../domain/scoring/restaurant_scorer.dart';
 import '../domain/scoring/scoring_config.dart';
+import '../domain/scoring/weights.dart';
 
 /// The two ways of sorting the restaurant list.
 enum RestaurantSort {
@@ -58,6 +65,26 @@ class AppState extends ChangeNotifier {
   /// The PHFAI calculator.
   late final PhfaiCalculator phfaiCalculator;
 
+  /// The goal profiles (loaded from the asset `config/goal_profiles.yaml`).
+  late final GoalProfiles goalProfiles;
+
+  /// The device side storage (the four keys of this app).
+  LocalStore? store;
+
+  /// The goals the user picked.
+  UserGoals goals = const UserGoals.empty();
+
+  /// The personal weights derived from [goals] (`null` = canonical weights).
+  PersonalWeightProfile? personalProfile;
+
+  /// True when the stored personal weights were derived with another version
+  /// of the configuration and had to be derived again.
+  bool personalWeightsStale = false;
+
+  /// The weights the app scores with: the personal ones when the user picked
+  /// a goal, the canonical ones otherwise.
+  Weights get activeWeights => personalProfile?.weights ?? config.weights;
+
   /// The current filter (shared by the map and the list).
   FilterState filter = FilterState.initial(const <String>[]);
 
@@ -83,10 +110,10 @@ class AppState extends ChangeNotifier {
   /// The user condition (V1: diabetes only).
   UserCondition condition = UserCondition.v1Default();
 
-  /// The favourites (in memory only — V1 has no account and no cloud).
+  /// The favourites (stored on this device only).
   final Set<String> favourites = <String>{};
 
-  /// The recently seen restaurants (in memory only).
+  /// The recently seen restaurants (stored on this device only).
   final List<String> recentlyViewed = <String>[];
 
   /// The last recommendation result.
@@ -129,6 +156,9 @@ class AppState extends ChangeNotifier {
     try {
       final configText = await rootBundle.loadString('assets/config/scoring_weights.yaml');
       state.config = ScoringConfig.load(configText);
+      final goalProfilesText =
+          await rootBundle.loadString('assets/config/goal_profiles.yaml');
+      state.goalProfiles = GoalProfiles.parse(goalProfilesText);
 
       final restaurants = await _loadJson('assets/data/restaurants.json');
       final meals = await _loadJson('assets/data/meal_templates.json');
@@ -183,6 +213,7 @@ class AppState extends ChangeNotifier {
         state.origin = state.data.startPoints.first;
         state.originLabel = state.origin.name;
       }
+      await state.loadLocalData();
       state.runSelfCheck();
       state.recompute();
     } catch (error, stackTrace) {
@@ -195,6 +226,88 @@ class AppState extends ChangeNotifier {
   static Future<Map<String, Object?>> _loadJson(String asset) async {
     final text = await rootBundle.loadString(asset);
     return jsonDecode(text) as Map<String, Object?>;
+  }
+
+  /// Reads the goals, the personal weights and the two lists from the device.
+  ///
+  /// Nothing is uploaded: the four keys stay on this phone.  When the stored
+  /// personal weights were derived with another version of the configuration
+  /// they are derived again (the versions are part of the output).
+  Future<void> loadLocalData() async {
+    final prefs = await SharedPreferences.getInstance();
+    final localStore = PrefsLocalStore(prefs);
+    store = localStore;
+
+    final storedGoals = await localStore.readGoals();
+    final storedProfile = await localStore.readPersonalWeights();
+    goals = storedGoals;
+    favourites
+      ..clear()
+      ..addAll(await localStore.readFavourites());
+    recentlyViewed
+      ..clear()
+      ..addAll(await localStore.readRecentlyViewed());
+
+    if (storedProfile != null &&
+        (storedProfile.baseWeightsVersion != config.weights.version ||
+            storedProfile.goalProfilesVersion != goalProfiles.version)) {
+      personalWeightsStale = true;
+    }
+    await recompose();
+  }
+
+  /// Derives the personal weights from the picked goals and stores them.
+  ///
+  /// Without a goal the canonical weights are used (the app then behaves
+  /// exactly like the research layer).
+  Future<void> recompose() async {
+    if (goals.isEmpty) {
+      personalProfile = null;
+      await store?.writePersonalWeights(_emptyProfile());
+      return;
+    }
+    final profile = PersonalWeightProfile.compose(
+      base: config.weights,
+      goals: goals,
+      profiles: goalProfiles,
+      now: DateTime.now(),
+    );
+    personalProfile = profile;
+    await store?.writeGoals(goals);
+    await store?.writePersonalWeights(profile);
+  }
+
+  /// The canonical weights written as a profile (the empty goal set).
+  PersonalWeightProfile _emptyProfile() => PersonalWeightProfile.compose(
+        base: config.weights,
+        goals: const UserGoals.empty(),
+        profiles: goalProfiles,
+        now: DateTime.now(),
+      );
+
+  /// Picks or unpicks a goal and recomputes everything at once.
+  Future<void> toggleGoal(String goalId) async {
+    goals = goals.toggle(goalId);
+    await recompose();
+    recompute();
+  }
+
+  /// Applies one of the one-tap presets and recomputes everything.
+  Future<void> applyGoalPreset(Iterable<String> goalIds) async {
+    goals = goals.withGoals(goalIds);
+    await recompose();
+    recompute();
+  }
+
+  /// Deletes everything this app stored on this device.
+  Future<void> clearMyData() async {
+    await store?.clearAll();
+    goals = const UserGoals.empty();
+    personalProfile = null;
+    personalWeightsStale = false;
+    favourites.clear();
+    recentlyViewed.clear();
+    recompute();
   }
 
   /// The restaurants that pass the filter and the search query.
@@ -262,8 +375,21 @@ class AppState extends ChangeNotifier {
       origin: origin.position,
       filter: filter,
       condition: condition,
+      personalWeights: personalProfile?.weights,
+      goalPreferences: _goalPreferences(),
     );
     notifyListeners();
+  }
+
+  /// The goal preference scorer of the picked goals (`null` without a goal).
+  GoalPreferenceScorer? _goalPreferences() {
+    if (goals.isEmpty) return null;
+    return GoalPreferenceScorer.forGoals(
+      goals: goals,
+      goalProfiles: goalProfiles,
+      meals: data.meals,
+      mealScorer: mealScorer,
+    );
   }
 
   /// Updates the filter and recomputes the result.
@@ -291,36 +417,22 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Toggles the user condition (V1 has exactly one).
-  void toggleCondition(bool enabled) {
-    condition = UserCondition(
-      id: condition.id,
-      labelZh: condition.labelZh,
-      enabled: enabled,
-      carbsLimitGPerMeal: condition.carbsLimitGPerMeal,
-      sodiumLimitMg: condition.sodiumLimitMg,
-      allergies: condition.allergies,
-      maxWalkM: condition.maxWalkM,
-      budgetTwd: condition.budgetTwd,
-      note: condition.note,
-    );
-    recompute();
-  }
-
   /// Adds or removes a restaurant from the favourites.
-  void toggleFavourite(String restaurantId) {
+  Future<void> toggleFavourite(String restaurantId) async {
     if (!favourites.remove(restaurantId)) {
       favourites.add(restaurantId);
     }
+    await store?.writeFavourites(favourites);
     notifyListeners();
   }
 
   /// Remembers that a restaurant was opened.
-  void markViewed(String restaurantId) {
+  Future<void> markViewed(String restaurantId) async {
     recentlyViewed
       ..remove(restaurantId)
       ..insert(0, restaurantId);
     if (recentlyViewed.length > 20) recentlyViewed.removeLast();
+    await store?.writeRecentlyViewed(recentlyViewed);
     notifyListeners();
   }
 
@@ -339,7 +451,7 @@ class AppState extends ChangeNotifier {
       final linked = meal.restaurantId == restaurant.restaurantId;
       final genreLevel = meal.restaurantId == null && meal.genre == restaurant.genre;
       if (!linked && !genreLevel) continue;
-      dishes.add(mealScorer.score(meal, config.weights));
+      dishes.add(mealScorer.score(meal, activeWeights));
     }
     dishes.sort((a, b) {
       final byScore = (b.compositeScore ?? -1).compareTo(a.compositeScore ?? -1);

@@ -93,10 +93,15 @@ class RestaurantScorer {
   });
 
   /// The mean of the usable dish scores.
+  ///
+  /// [weightsVersion] and [weightsSource] override the ones of the scorer
+  /// (the personal weights carry their own version and source).
   RestaurantScore overall(
     List<DishScore> dishScores, {
     required String restaurantId,
     String? restaurantNameZh,
+    String? weightsVersion,
+    String? weightsSource,
   }) {
     final usable = dishScores.where((score) => score.compositeScore != null).toList();
     final insufficientCount = dishScores.length - usable.length;
@@ -156,8 +161,8 @@ class RestaurantScorer {
       dishCount: dishScores.length,
       degraded: degradedCount > 0,
       degradedRatio: degradedRatio,
-      weightsVersion: weightsVersion,
-      weightsSource: weightsSource,
+      weightsVersion: weightsVersion ?? this.weightsVersion,
+      weightsSource: weightsSource ?? this.weightsSource,
     );
   }
 

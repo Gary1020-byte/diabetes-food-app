@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/scoring/light_level.dart';
 import '../app_scope.dart';
+import '../screens/goals_screen.dart';
 import '../screens/light_explanation_screen.dart';
 import '../screens/personal_lists_screen.dart';
 import '../screens/phfai_screen.dart';
@@ -53,14 +54,22 @@ class AppSideDrawer extends StatelessWidget {
             ),
             const Divider(height: 24),
             const _SectionLabel('我的'),
-            const _SectionLabel('我的條件', dense: true),
-            CheckboxListTile(
-              value: state.condition.enabled,
-              onChanged: (value) => state.toggleCondition(value ?? false),
-              title: const Text('糖尿病'),
-              subtitle: const Text('V1 只有糖尿病一種條件，預設勾選'),
-              controlAffinity: ListTileControlAffinity.leading,
-              dense: true,
+            ListTile(
+              leading: const Icon(Icons.flag_outlined),
+              title: const Text('我的目標'),
+              subtitle: Text(
+                state.goals.isEmpty
+                    ? '尚未勾選目標（使用預設權重）'
+                    : '已勾選 ${state.goals.length} 項：'
+                        '${state.goals.orderedIds.map((id) => state.goalProfiles.goals[id]?.label ?? id).join('、')}',
+                style: const TextStyle(fontSize: 11),
+              ),
+              onTap: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const GoalsScreen()),
+                );
+              },
             ),
             ListTile(
               leading: const Icon(Icons.star_border),
@@ -156,20 +165,19 @@ class _DrawerHeader extends StatelessWidget {
 
 class _SectionLabel extends StatelessWidget {
   final String text;
-  final bool dense;
 
-  const _SectionLabel(this.text, {this.dense = false});
+  const _SectionLabel(this.text);
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, dense ? 0 : 8, 16, dense ? 0 : 4),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
       child: Text(
         text,
-        style: TextStyle(
-          fontSize: dense ? 12 : 13,
+        style: const TextStyle(
+          fontSize: 13,
           fontWeight: FontWeight.w800,
-          color: dense ? Colors.black54 : Colors.black87,
+          color: Colors.black87,
         ),
       ),
     );

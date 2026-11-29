@@ -19,7 +19,11 @@ class PhfaiScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final condition = state.condition;
-    final result = state.phfaiCalculator.compute(condition, state.origin);
+    final result = state.phfaiCalculator.compute(
+      condition,
+      state.origin,
+      personal: state.personalProfile,
+    );
 
     return Scaffold(
       appBar: AppBar(title: const Text('資料涵蓋（PHFAI）')),
