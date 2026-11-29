@@ -15,6 +15,9 @@
 > - **視覺模型只留擴充點、不實作**：`NutritionSource` 介面 + 拋 `NotImplementedError` 的
 >   `VisionNutritionSource` 佔位；**V1 不含視覺模型與影像資料、不得處理或存放照片**
 >   （擴充點保留給 V2，見 `02` §12 與 `05` 的 V2 規劃）。
+> - **使用者目標層（個人化）**：目標→權重的映射放在 `config/goal_profiles.yaml`
+>   （App 端資產逐字相同）；**canonical 權重檔仍是唯一的可調常數來源**。
+>   合成規則、排序與 PHFAI 的個人化定義見本文件 **§10**。
 
 ---
 
@@ -527,3 +530,171 @@ V2 若要推進，需要先完成：
 | 「每個維度都標註了來源與可信度（實測／推估／模型推導／無來源）」 | 「這個分數是 AI 算出來的（未說明模型）」 |
 | 「暫用門檻下 93 道菜目前沒有落到『少吃』（最低 49.1 高於 caution_at 45.0），這是門檻尚未校準的結果；門檻待顧問核定，我們不自行調參」 | 「我們的燈號分布已驗證／已校準」 |
 | 「PHFAI 衡量的是已收錄餐點的可近性比例」 | 「這個指數代表糖尿病風險下降」 |
+
+---
+
+## 10. 使用者目標層與個人化權重
+
+> **權威來源**：本節逐字對應規格 `docs/specs/goal-based-personalization-spec.md` §13.1–§13.4
+> （§13 為權威形狀）。App 端類別簽名見 `02_app_contracts.md` §13。
+>
+> **分層原則（§2）**：App 使用者只面對 **A 層（使用者目標層）**——生活化目標勾選，
+> **不顯示任何 g／mg 數字輸入**；**B 層（臨床研究層）**維持既有樣貌（每餐醣類上限、鈉上限、過敏原），
+> 只存在於 `src/nutriaccess` 研究層與 `docs/`，**不進 App 使用者介面**。
+> 兩層共用同一套引擎與同一份 canonical 權重檔。
+
+### 10.1 設定檔與「單一設定檔」原則
+
+| 項目 | 內容 |
+|---|---|
+| 目標→權重映射 | `config/goal_profiles.yaml`：`version: goal-profiles-v1`、`source: 暫用值・待營養師顧問核定`、`updated_at: 2026-11-29`、`base_weights_ref: config/scoring_weights.yaml`、8 個 goal 的 `label` / `description` / `weight_delta` / `preference` |
+| App 端資產 | `assets/config/goal_profiles.yaml` —— **逐字相同**，由 `scripts/build_flutter_assets.py` 複製（不手寫、不手貼） |
+| 基礎權重 | `config/scoring_weights.yaml`（canonical，**一字不動**）；本文件所有數值仍以該檔為準 |
+
+> **§7／§8.4 X1 的「單一設定檔」原則仍然成立**：可調常數（權重、門檻、分段表、烹調規則、換算、
+> 硬限制對應、PHFAI 參數）**只有 `config/scoring_weights.yaml` 一份**。
+> `config/goal_profiles.yaml` 只放「目標 → 權重增量」與排序偏好，**不含**任何門檻／換算／PHFAI 參數，
+> 因此不是第二份可調常數來源。
+
+**目標清單（V1 共 8 個；id 即設定檔 key）**
+
+| id | label | description | weight_delta | preference |
+|---|---|---|---|---|
+| `less_oil` | 少油 | 偏好少用油的料理 | `cooking_method: 0.15` | `{kind: oil_g, direction: lower}` |
+| `less_salt` | 少鹽 | 偏好口味清淡、鈉含量較低的餐點 | `cooking_method: 0.10` | `{kind: sodium_mg, direction: lower}` |
+| `less_sugar` | 少糖 | 偏好糖分較低的餐點 | `sugar: 0.10` | — |
+| `light_taste` | 清淡 | 少油 ＋ 少鹽 | `cooking_method: 0.20` | `{kind: sodium_mg, direction: lower}` |
+| `lose_weight` | 想減肥（控制熱量） | 偏好熱量較低的餐點 | `{}`（空） | `{kind: kcal, direction: lower}` |
+| `lose_fat` | 想減體脂 | 偏好脂肪密度低、蛋白質不低的餐點 | `{}`（空） | `{kind: fat_density, direction: lower}` |
+| `high_fiber` | 高纖維 | 偏好纖維較多的餐點 | `fiber: 0.10` | — |
+| `steady_glucose` | 想穩定血糖 | 偏好碳水負擔較低的餐點（GI 無資料來源，以碳水近似） | `carbs: 0.10` | — |
+
+- `preference.kind` 允許值：`oil_g` / `sodium_mg` / `kcal` / `fat_density`；
+  `preference.direction` 目前只允許 `lower`。
+- `weight_delta` 的鍵必須是既有五維度 key：`carbs` / `sugar` / `fiber` / `gi` / `cooking_method`。
+
+### 10.2 目標 → 權重的合成規則（規格 §13.3，逐字）
+
+```
+compose(base, goals, profiles):
+  1. w = base.weights（clone）
+  2. 對每個已選 goalId（依 profiles.goals 的 key 存在與否）：w[dim] += delta（找不到 goal 或 delta 缺該維度則略過）
+  3. 正規化：各非 null 權重除以總和，總和為 1.0（gi 若為 null 則不計入總和）
+  4. source = "個人化推導（依你的勾選：${goalIds.join('、')}）＋暫用值・待營養師顧問核定"
+     version = "${base.version}+${profiles.version}"
+     goalProfilesVersion = profiles.version；baseWeightsVersion = base.version；derivedAt = now
+```
+
+**規則**
+
+| # | 規則 |
+|---|---|
+| **GC-1** | 個人權重 = canonical 權重（clone）＋ Σ 各勾選目標的 `weight_delta`，再**正規化為總和 1.0**（`gi` 為 null 時不計入總和） |
+| **GC-2** | 找不到 goal 或該 delta 缺該維度 → **略過**（不得拋錯、不得補預設值） |
+| **GC-3** | `source` 字串**逐字**照上式（含使用者勾選的目標清單）；`version` = `base.version` ＋ `"+"` ＋ `profiles.version`。畫面對外顯示時另須附「暫用值・尚未經營養師顧問核定」字樣（措辭規範見規格 §13.6） |
+| **GC-4** | 任一版本變動（canonical 權重檔或 goal profiles 檔）→ 必須**重新推導**並在畫面提示 |
+| **GC-5** | **未勾任何目標時，個人權重必須逐項等於 canonical 權重**（研究層 parity 基準，見 §10.3） |
+
+### 10.3 燈號：餵入個人權重（降級規則不變）
+
+- **燈號**：仍用五維度加權，但餵入的是 `compose()` 產生的 `PersonalWeightProfile.weights`；
+  計算式、分段表、門檻**全部不變**（§1.2、§7.2–§7.4）。
+- **GI 仍恆缺** → 以可用維度重新正規化並標 `degraded=true`（§2.2 的 G-1…G-7 既有行為不變）。
+- **門檻不變**：`light_thresholds.suitable_at`（70.0）／`caution_at`（45.0）仍是 canonical 值；
+  目標層**不引入**新的門檻。
+- **未勾任何目標** → 餵入的權重逐項等於 canonical 權重 → 燈號結果與未個人化時**逐項相同**
+  （這是 Python／Dart parity 的基準條件）。
+
+### 10.4 排序：排序權重不個人化，H 用個人權重，F 併入目標偏好分數
+
+（規格 §13.4，逐字）
+
+- **排序**：`S(u,m) = w_h·H + w_p·P + w_d·D + w_f·F + w_c·C`；
+  `F`（偏好符合度）＝既有偏好符合度與**目標偏好分數**取較高者；
+  目標偏好分數由該 goal 的 `preference.kind` 對餐點數值做同向正規化（值越符合方向則分數越高）。
+  `H/P/D/C` 的權重同樣取自個人權重（此時 `w_h` 對應 `H`…需在文件中說明：
+  排序權重沿用 canonical 的 `sorting.w`，只有**燈號五維度權重**會被個人化，避免兩套權重來源；
+  燈號與排序的差異要在文件寫明）。
+
+**本文件的明確化（避免兩套權重來源）**
+
+| 項 | 個人化？ | 來源 |
+|---|---|---|
+| **燈號五維度權重**（`carbs`／`sugar`／`fiber`／`gi`／`cooking_method`） | ✅ **會** | `compose()` 的結果（§10.2） |
+| **排序權重**（`w_h`／`w_p`／`w_d`／`w_f`／`w_c` ＝ 0.45／0.15／0.25／0.05／0.10） | ❌ **不會** | canonical `sorting.w`（§3.4） |
+| **H**（燈號分數） | ✅ 間接 | H 取自**個人權重下**算出的燈號分數（§3.1） |
+| **F**（偏好符合度） | ✅ 併入 | `F = max(既有偏好符合度, 目標偏好分數)`；既有部分（`preference_match_score` 1.0／`preference_default_score` 0.5／`dislike_penalty` 0.5）仍由 canonical `sorting` 區段提供 |
+
+- **兩者的差異必須寫在文件與畫面**：燈號是「依**你的目標對應的權重**算出的暫用值」；
+  排序則是「多目標排序（價格／距離／資料可信度）＋ 你的目標偏好微調」。
+- **P／D／C 不變**：P 仍為價位級距換算（§3.2）、D 仍用固定參考半徑（§3.3）、C 仍為 confidence 換算（§3.1）。
+
+### 10.5 PHFAI：個人化後的 `A(u,x)`
+
+（規格 §13.4，逐字）
+
+- **PHFAI**：`A(u,x)`＝該生活圈內**通過硬限制**且**個人化分數 ≥ 該生活圈分數中位數**的餐點；
+  `M(x)`＝已收錄餐點數（不變）；覆蓋率與五項缺口照舊；資料不足回字串不輸出 0/100。
+
+| 符號 | 目標層生效時的定義 |
+|---|---|
+| `M(x)` | 起點 x 生活圈內**已收錄**的餐點數（**不變**，§6.1） |
+| `A(u,x)` | 該生活圈內**通過硬限制**且**個人化分數 ≥ 該生活圈分數中位數**的餐點 |
+| 個人化分數 | 該餐點在**個人權重**下的排序分數（§10.4 的 `S(u,m)`） |
+
+- **資料不足規則不變**（§6.3）：`|M(x)| == 0` 或 `< phfai.min_denominator` → 回字串「資料不足」，
+  **不得**輸出 0 或 100；覆蓋率與五項缺口照舊輸出（§6.2／§6.4）。
+- **研究層（B 層）維持 §6.1 的 `A(u,x)` 不變**：研究層沒有「使用者目標」、沒有個人權重；
+  §10.5 只在 App 端使用者勾選目標時生效。**兩層的差異必須如實說明**（見 §10.9 連動清單）。
+- 過敏仍是**唯一**硬排除；任何目標、任何權重都不得抵銷（§3.6 H1）。
+
+### 10.6 權重來源三種標記（不可混用）
+
+| 來源標記 | 什麼時候用 | 畫面顯示 |
+|---|---|---|
+| `provisional-base` | 使用 canonical 權重、**尚未選任何目標** | 「權重為暫用值・尚未經營養師顧問核定」 |
+| `personalized-derived` | 使用者勾選目標後**推導出的個人權重** | 「依你的勾選推導（少鹽、想減肥）＋ 暫用值・尚未經營養師顧問核定」 |
+| `clinical-research` | **研究層**的模擬病患情境 | 只出現在 `docs/` 與研究報告，**不在 App** |
+
+- 個人權重檔要存：`weights`（五維度）、`goals`（勾了哪些）、`source`、`derived_at`、
+  `base_weights_version`、`goal_profiles_version`（§10.2 的 GC-3／GC-4）。
+- **任一版本變動時要重新推導並在畫面提示**（GC-4）。
+- 標記**不可混用**：同一份輸出只帶一個 `source`；`clinical-research` 不得出現在 App。
+
+### 10.7 目標偏好（鈉／熱量／脂肪）只影響排序，不改燈號
+
+- `preference.kind` ∈ {`oil_g`, `sodium_mg`, `kcal`, `fat_density`} 的偏好分數**只**進入排序的 `F`（§10.4）。
+- **鈉、熱量、脂肪密度都不在燈號五維度內**（五維度＝碳水／糖／纖維／GI／烹調方式，§1.1），
+  因此**不得**用它們改變燈號分數或燈號階級。
+- **原因（一句話）**：鈉、熱量、脂肪這三個數值**不在五維度**（碳水／糖／纖維／GI／烹調方式）內，
+  若拿來改燈號，就會讓 App 的燈號與**研究層的五維度定義不一致**（燈號的可比性與 Python／Dart parity 都會失效），
+  因此這三個目標偏好**只影響排序**。
+- 避免「熱量低」把燈號也拉低（熱量不在五維度裡），也避免使用者看到「燈號變差」的假象。
+- `weight_delta` 為空的目標（`lose_weight`／`lose_fat`）**只**透過 `preference` 影響排序；
+  `weight_delta` 非空的目標則**兩者皆有**（權重影響燈號、`preference` 影響排序微調）。
+
+### 10.8 硬規則
+
+| # | 規則 |
+|---|---|
+| **GX-1** | 目標層**不得**引入任何 g／mg 門檻；App 介面不出現 g／mg 輸入欄位 |
+| **GX-2** | 目標層**不得**讓勾選「減脂」變成對健康狀況的建議或健康效果暗示（措辭規範見規格 §13.6） |
+| **GX-3** | 過敏仍是**唯一**硬排除；不可被任何目標、任何權重、任何排序分數抵銷 |
+| **GX-4** | **目標→權重的對應尚未經營養師／醫師顧問核定**，是**暫用值**；對外一律標示「暫用值・尚未經營養師顧問核定」 |
+| **GX-5** | 排序權重沿用 canonical `sorting.w`；**只有燈號五維度權重會被個人化**（不得出現第二套權重來源） |
+| **GX-6** | 目標偏好（鈉／熱量／脂肪密度）**只**影響排序，**不改**燈號 |
+| **GX-7** | 目標層的權重、勾選與清單**只存在使用者自己的裝置**；不上傳、不同步、不連後端 |
+| **GX-8** | 未勾任何目標 → 個人權重逐項等於 canonical 權重 → 燈號與排序結果與未個人化時**逐項相同**（parity 基準） |
+
+### 10.9 跨線連動清單（需 PM 裁定或派工；架構線不自行修改）
+
+| # | 項目 | 為什麼需要 | 歸屬 |
+|---|---|---|---|
+| 1 | **YAML 子集要支援 flow mapping**：App 端 `app/lib/domain/util/yaml_mini.dart` 與 Python 端 `src/nutriaccess/_yaml.py` 目前**只支援 inline list**，`config/goal_profiles.yaml` 的 `weight_delta: {cooking_method: 0.15}` 解析不出來 | 設定檔形狀以規格 §13.1 為準（不得改寫成 block style），故須擴充解析器 | App 線（`app/lib`）／引擎線（`src/`） |
+| 2 | **Python 端若要做「勾選少鹽」的 parity 報告**，需要能讀 `config/goal_profiles.yaml` 的 Python 載入器與合成函式 | 規格 §9.3 要求新增一份個人化 parity 報告 | 引擎線（`src/`） |
+| 3 | **App 端儲存層**：`shared_preferences` 相依、`LocalStore`／`PrefsLocalStore` 實作、「清除我的資料」 | 規格 §13.5 要求（V1 最小版） | App 線（`app/`） |
+| 4 | **`app/README.md` 補「個人化層：目標→權重、儲存方式、已知限制」**，並寫明 MVP 指定 Drift、本階段以 shared_preferences 暫代 | 規格 §13.5 明文要求 | App 線（`app/README.md`） |
+| 5 | **`01_data_model.md` 的資料模型表**要不要補 `UserGoals`／`PersonalWeightProfile`／`LocalStore` | 架構線未經指示不動 `01`；但 01 是資料模型契約，App 線新增持久化實體後可能需要連動 | **PM 決定** |
+| 6 | **`00_system_architecture.md` 的分層圖**要不要畫出「使用者目標層 → 個人權重」的資料流 | 架構線未經指示不動 `00` | **PM 決定** |
+| 7 | **研究層 `A(u,x)`**（§6.1）與目標層 `A(u,x)`（§10.5）定義不同，須在 `06` 決策日誌或研究報告說明兩者關係 | 避免被誤讀為「研究層指標被改掉」 | **PM 決定**（`06` 本線未經指示不動） |
+| 8 | **規格檔 `docs/specs/goal-based-personalization-spec.md` 已入版控**（原只存在於 PM 的工作目錄） | 02／03 引用該權威來源，檔案必須可追溯、引用不得懸空 | **已完成**（本線：commit `docs(spec): track the goal-based personalization spec`） |

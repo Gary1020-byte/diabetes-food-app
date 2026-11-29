@@ -35,6 +35,10 @@
 | `NutritionLookup` | `lib/domain/nutrition/nutrition_lookup.dart` | 每 100g 參照、份量縮放、缺值處理 |
 | `NutritionSource`（擴充點） | `lib/domain/nutrition/nutrition_source.dart` | 可插拔營養來源；視覺來源為未實作佔位 |
 | `PhfaiCalculator` | `lib/research/phfai_calculator.dart`（**不在 App 執行路徑**） | PHFAI(u,x) 與五項取得缺口 |
+| `GoalPreference` / `GoalProfile` / `GoalProfiles` | `lib/domain/goals/goal_profiles.dart` | 由 `config/goal_profiles.yaml` 載入的「目標 → 權重增量 ＋ 排序偏好」 |
+| `UserGoals` | `lib/domain/goals/user_goals.dart` | 使用者勾選的目標 id 集合（可切換、可儲存） |
+| `PersonalWeightProfile` | `lib/domain/scoring/personal_weight_profile.dart` | canonical 權重 ＋ 目標 delta 合成、正規化後的個人權重 |
+| `LocalStore` / `PrefsLocalStore` | `lib/data/local_store.dart` / `lib/data/prefs_local_store.dart` | 本機儲存抽象與 `shared_preferences` 實作（V1 最小版） |
 
 ---
 
@@ -963,3 +967,111 @@ class VisionNutritionSource implements NutritionSource {
 > **為什麼保留擴充點**：視覺模型屬於 **V2 roadmap**（不是 V1 的缺憾，也不是已排入初審的工作），
 > 需要一個穩定的插拔位置；但 V1 **只留介面與佔位**，以免在沒有素材、沒有授權、沒有評估的情況下
 > 產生「模型算出來」的營養數字。
+
+---
+
+## 13. 使用者目標層（個人化權重）— 類別與簽名
+
+> **權威契約**：本節的**類別名、欄位名、方法名逐字**取自
+> `docs/specs/goal-based-personalization-spec.md` §13.2（設定檔與文件兩條 worker 線共用；
+> 該規格檔已入版控）。
+> **不得自創同義詞**（不得另立 `UserPreference`／`GoalSetting` 之類的替代命名）。
+>
+> 本節只定義**介面**；`app/lib` 的實作由 App 線負責，架構線不動程式碼。
+> 評分與排序的**行為規則**寫在 `03_scoring_and_phfai_rules.md` §10。
+
+### 13.1 設定檔來源
+
+| 項目 | 值 |
+|---|---|
+| 目標→權重映射 | `config/goal_profiles.yaml`：`version: goal-profiles-v1`、`source: 暫用值・待營養師顧問核定`、`updated_at: 2026-11-29`、`base_weights_ref: config/scoring_weights.yaml`、8 個 goal 的 `label` / `description` / `weight_delta` / `preference` |
+| App 端資產 | `assets/config/goal_profiles.yaml` —— **逐字相同**，由 `scripts/build_flutter_assets.py` 複製（禁止手貼） |
+| 基礎權重 | 仍以 `config/scoring_weights.yaml` 為**唯一**可調常數來源（§2.1）。本檔只放「目標 → 權重增量」與排序偏好，**不含**門檻／分段表／排序權重／PHFAI 參數 |
+| 目標 id | `less_oil` / `less_salt` / `less_sugar` / `light_taste` / `lose_weight` / `lose_fat` / `high_fiber` / `steady_glucose` |
+
+> `preference.kind` 允許值：`oil_g` / `sodium_mg` / `kcal` / `fat_density`；
+> `preference.direction` 目前只允許 `lower`。
+> `weight_delta` 的鍵必須是既有五維度 key：`carbs` / `sugar` / `fiber` / `gi` / `cooking_method`。
+
+### 13.2 Dart 類別與簽名（逐字）
+
+```dart
+enum GoalPreferenceKind { oilG, sodiumMg, kcal, fatDensity }
+enum GoalPreferenceDirection { lower }
+
+class GoalPreference { final GoalPreferenceKind kind; final GoalPreferenceDirection direction; }
+
+class GoalProfile {
+  final String id;            // 例：less_oil
+  final String label;         // 例：少油
+  final String description;
+  final Map<Dimension, double> weightDelta;
+  final GoalPreference? preference;
+}
+
+class GoalProfiles {
+  final String version;        // goal-profiles-v1
+  final String source;         // 暫用值・待營養師顧問核定
+  final String updatedAt;
+  final String baseWeightsRef;
+  final Map<String, GoalProfile> goals;
+  static GoalProfiles parse(String yamlText);
+}
+
+class UserGoals {
+  final Set<String> goalIds;
+  const UserGoals.empty();
+  UserGoals toggle(String goalId);
+}
+
+class PersonalWeightProfile {
+  final Weights weights;                 // 合成後、正規化（總和 1.0）的權重
+  final Set<String> goalIds;
+  final String source;                   // 個人化推導（依你的勾選）＋暫用值・待營養師顧問核定
+  final DateTime derivedAt;
+  final String baseWeightsVersion;
+  final String goalProfilesVersion;
+  static PersonalWeightProfile compose({
+    required Weights base, required UserGoals goals,
+    required GoalProfiles profiles, required DateTime now,
+  });
+}
+
+abstract class LocalStore {
+  Future<UserGoals> readGoals();
+  Future<void> writeGoals(UserGoals g);
+  Future<PersonalWeightProfile?> readPersonalWeights();
+  Future<void> writePersonalWeights(PersonalWeightProfile p);
+  Future<Set<String>> readFavourites();
+  Future<void> writeFavourites(Set<String> ids);
+  Future<List<String>> readRecentlyViewed();
+  Future<void> writeRecentlyViewed(List<String> ids);
+  Future<void> clearAll();               // 只刪本機
+}
+class PrefsLocalStore implements LocalStore { PrefsLocalStore(this.prefs); }   // shared_preferences
+```
+
+### 13.3 儲存與邊界規則
+
+| # | 規則 |
+|---|---|
+| **GP-1** | 儲存 key：`nutriaccess.goals` / `nutriaccess.personal_weights` / `nutriaccess.favourites` / `nutriaccess.recently_viewed` |
+| **GP-2** | 啟動時載入；**缺檔 → 空目標集合（＝ canonical 權重）**；寫入即時；「清除我的資料」清空全部本機 key |
+| **GP-3** | **你的資料只存在這支手機**：不需帳號、不上傳、不連後端、不做雲端同步 |
+| **GP-4** | 目標層**不得**引入任何 g／mg 門檻；App 介面不出現 g／mg 輸入欄位（研究層的門檻不得出現在 App） |
+| **GP-5** | 過敏是**唯一**硬排除；任何目標、任何權重都不得抵銷（見 `03` §10.8） |
+| **GP-6** | `source` 必須帶「暫用值」與「待營養師顧問核定」類字樣（合成字串見 `03` §10.2）；不得出現任何「核定完成」或健康效果暗示的宣稱字眼（清單見規格 §13.6） |
+| **GP-7** | `goalIds` 為空時，個人權重**必須逐項等於** canonical 權重（研究層 parity 基準，見 `03` §10.3） |
+
+### 13.4 解析相依（跨線：App 線／引擎線處理）
+
+> ⚠️ `config/goal_profiles.yaml` 的 `weight_delta` 與 `preference` 使用 **flow mapping**
+> （`{cooking_method: 0.15}`、`{kind: oil_g, direction: lower}`）。
+> 現有 YAML 子集解析器——App 端 `app/lib/domain/util/yaml_mini.dart`、
+> Python 端 `src/nutriaccess/_yaml.py`——**只支援 inline list，不支援 flow mapping**，
+> 必須擴充後才讀得到本檔。兩處都在**別條 worker 線**（`app/lib`、`src/`），
+> 架構線不修改它們。
+>
+> **設定檔形狀以規格 §13.1 為準**，不得為了配合舊解析器而改寫成 block style；
+> 解析器擴充是另一條線的工作（見 `03` §10.9 的連動清單）。
+
