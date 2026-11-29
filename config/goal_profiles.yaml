@@ -1,0 +1,42 @@
+version: goal-profiles-v1
+source: 暫用值・待營養師顧問核定
+updated_at: 2026-11-29
+base_weights_ref: config/scoring_weights.yaml
+goals:
+  less_oil:
+    label: 少油
+    description: 偏好少用油的料理
+    weight_delta: {cooking_method: 0.15}
+    preference: {kind: oil_g, direction: lower}
+  less_salt:
+    label: 少鹽
+    description: 偏好口味清淡、鈉含量較低的餐點
+    weight_delta: {cooking_method: 0.10}
+    preference: {kind: sodium_mg, direction: lower}
+  less_sugar:
+    label: 少糖
+    description: 偏好糖分較低的餐點
+    weight_delta: {sugar: 0.10}
+  light_taste:
+    label: 清淡
+    description: 少油 ＋ 少鹽
+    weight_delta: {cooking_method: 0.20}
+    preference: {kind: sodium_mg, direction: lower}
+  lose_weight:
+    label: 想減肥（控制熱量）
+    description: 偏好熱量較低的餐點
+    weight_delta: {}
+    preference: {kind: kcal, direction: lower}
+  lose_fat:
+    label: 想減體脂
+    description: 偏好脂肪密度低、蛋白質不低的餐點
+    weight_delta: {}
+    preference: {kind: fat_density, direction: lower}
+  high_fiber:
+    label: 高纖維
+    description: 偏好纖維較多的餐點
+    weight_delta: {fiber: 0.10}
+  steady_glucose:
+    label: 想穩定血糖
+    description: 偏好碳水負擔較低的餐點（GI 無資料來源，以碳水近似）
+    weight_delta: {carbs: 0.10}
